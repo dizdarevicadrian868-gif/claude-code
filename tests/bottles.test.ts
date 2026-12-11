@@ -21,3 +21,20 @@ describe("bottleFor", () => {
     expect(bottleFor({ house: "Nobody Parfums", name: "X" })).toBeNull();
   });
 });
+
+import { archetypeFor, noirBottle } from "@/lib/bottles/archetypes";
+
+describe("noirBottle", () => {
+  it("picks the archetype from the scent family", () => {
+    expect(archetypeFor(["oud", "woody"])).toBe("amphora");
+    expect(archetypeFor(["aquatic"])).toBe("drop");
+    expect(archetypeFor(["floral"])).toBe("gem");
+    expect(archetypeFor([])).toBe("monolith");
+  });
+
+  it("is stable per perfume but varies between perfumes", () => {
+    expect(noirBottle("a", ["floral"])).toEqual(noirBottle("a", ["floral"]));
+    const many = new Set(["a", "b", "c", "d", "e", "f"].map((s) => JSON.stringify(noirBottle(s, ["amber"]))));
+    expect(many.size).toBeGreaterThan(3);
+  });
+});

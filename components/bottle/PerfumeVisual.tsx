@@ -1,5 +1,6 @@
 import { Bottle } from "./Bottle";
 import { bottleFor } from "@/lib/bottles/catalog";
+import { noirBottle } from "@/lib/bottles/archetypes";
 
 type VisualPerfume = {
   slug: string;
@@ -18,13 +19,13 @@ type VisualPerfume = {
  */
 export function PerfumeVisual({ perfume, size }: { perfume: VisualPerfume; size: number }) {
   if (!perfume.image_url) {
-    const spec = perfume.house ? bottleFor({ house: perfume.house, name: perfume.name }) : null;
+    const known = perfume.house ? bottleFor({ house: perfume.house, name: perfume.name }) : null;
     return (
       <Bottle
-        spec={spec}
+        spec={known ?? noirBottle(perfume.slug, perfume.family_tags)}
         tags={perfume.family_tags}
         size={size}
-        label={spec ? `Illustration of the ${perfume.name} bottle` : "Perfume bottle illustration"}
+        label={known ? `Illustration of the ${perfume.name} bottle` : "Perfume bottle illustration"}
       />
     );
   }

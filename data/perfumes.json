@@ -1,0 +1,276 @@
+[
+  {
+    "slug": "atelier-lune-velours-noir",
+    "name": "Velours Noir",
+    "house": "Atelier Lune",
+    "rarity": "legendary",
+    "price_usd": 420,
+    "family_raw": "Ambra/treaktig",
+    "family_tags": [
+      "amber",
+      "woody"
+    ],
+    "gender": "unisex",
+    "dupe_info": null,
+    "price_basis": "Estimat fra butikkpris",
+    "is_estimated": true,
+    "elo": 1441
+  },
+  {
+    "slug": "atelier-lune-ciel-marin",
+    "name": "Ciel Marin",
+    "house": "Atelier Lune",
+    "rarity": "rare",
+    "price_usd": 110,
+    "family_raw": "Frisk/akvatisk",
+    "family_tags": [
+      "fresh",
+      "aquatic"
+    ],
+    "gender": "masculine",
+    "dupe_info": "Ligner Côte Bleue",
+    "price_basis": "Offisiell pris",
+    "is_estimated": false,
+    "elo": 1276
+  },
+  {
+    "slug": "maison-fictive-cote-bleue",
+    "name": "Côte Bleue",
+    "house": "Maison Fictive",
+    "rarity": "common",
+    "price_usd": 38,
+    "family_raw": "Frisk/akvatisk",
+    "family_tags": [
+      "fresh",
+      "aquatic"
+    ],
+    "gender": "masculine",
+    "dupe_info": "Rimelig alternativ til Ciel Marin",
+    "price_basis": "Offisiell pris",
+    "is_estimated": false,
+    "elo": 1189
+  },
+  {
+    "slug": "maison-fictive-rose-absolue",
+    "name": "Rose Absolue",
+    "house": "Maison Fictive",
+    "rarity": "epic",
+    "price_usd": 240,
+    "family_raw": "Blomster/pudret",
+    "family_tags": [
+      "floral",
+      "powdery"
+    ],
+    "gender": "feminine",
+    "dupe_info": null,
+    "price_basis": "Offisiell pris",
+    "is_estimated": false,
+    "elo": 1360
+  },
+  {
+    "slug": "studio-exemple-rose-douce",
+    "name": "Rose Douce",
+    "house": "Studio Exemple",
+    "rarity": "common",
+    "price_usd": 29,
+    "family_raw": "Blomster/søt",
+    "family_tags": [
+      "floral",
+      "sweet"
+    ],
+    "gender": "feminine",
+    "dupe_info": "Rimelig alternativ til Rose Absolue",
+    "price_basis": "Estimat",
+    "is_estimated": true,
+    "elo": 1187
+  },
+  {
+    "slug": "house-placeholder-ember-road",
+    "name": "Ember Road",
+    "house": "House Placeholder",
+    "rarity": "epic",
+    "price_usd": 195,
+    "family_raw": "Krydret/røyk",
+    "family_tags": [
+      "spicy",
+      "smoky"
+    ],
+    "gender": "masculine",
+    "dupe_info": null,
+    "price_basis": "Offisiell pris",
+    "is_estimated": false,
+    "elo": 1357
+  },
+  {
+    "slug": "studio-exemple-copper-spice",
+    "name": "Copper Spice",
+    "house": "Studio Exemple",
+    "rarity": "common",
+    "price_usd": 45,
+    "family_raw": "Krydret/treaktig",
+    "family_tags": [
+      "spicy",
+      "woody"
+    ],
+    "gender": "masculine",
+    "dupe_info": "Rimelig alternativ til Ember Road",
+    "price_basis": "Estimat",
+    "is_estimated": true,
+    "elo": 1191
+  },
+  {
+    "slug": "house-placeholder-vanilla-atlas",
+    "name": "Vanilla Atlas",
+    "house": "House Placeholder",
+    "rarity": "rare",
+    "price_usd": 135,
+    "family_raw": "Gourmand/vanilje",
+    "family_tags": [
+      "gourmand",
+      "sweet",
+      "vanilla"
+    ],
+    "gender": "unisex",
+    "dupe_info": null,
+    "price_basis": "Offisiell pris",
+    "is_estimated": false,
+    "elo": 1278
+  },
+  {
+    "slug": "maison-fictive-citron-clair",
+    "name": "Citron Clair",
+    "house": "Maison Fictive",
+    "rarity": "common",
+    "price_usd": 55,
+    "family_raw": "Sitrus/frisk",
+    "family_tags": [
+      "citrus",
+      "fresh"
+    ],
+    "gender": "unisex",
+    "dupe_info": null,
+    "price_basis": "Offisiell pris",
+    "is_estimated": false,
+    "elo": 1194
+  },
+  {
+    "slug": "atelier-lune-oud-royal",
+    "name": "Oud Royal",
+    "house": "Atelier Lune",
+    "rarity": "legendary",
+    "price_usd": 510,
+    "family_raw": "Oud/lær",
+    "family_tags": [
+      "oud",
+      "woody",
+      "leather"
+    ],
+    "gender": "unisex",
+    "dupe_info": null,
+    "price_basis": "Estimat fra forhandler",
+    "is_estimated": true,
+    "elo": 1443
+  },
+  {
+    "slug": "studio-exemple-jardin-vert",
+    "name": "Jardin Vert",
+    "house": "Studio Exemple",
+    "rarity": "rare",
+    "price_usd": 98,
+    "family_raw": "Grønn/blomster",
+    "family_tags": [
+      "green",
+      "floral"
+    ],
+    "gender": "feminine",
+    "dupe_info": null,
+    "price_basis": "Offisiell pris",
+    "is_estimated": false,
+    "elo": 1275
+  },
+  {
+    "slug": "house-placeholder-midnight-fig",
+    "name": "Midnight Fig",
+    "house": "House Placeholder",
+    "rarity": "rare",
+    "price_usd": 150,
+    "family_raw": "Frukt/treaktig",
+    "family_tags": [
+      "fruity",
+      "woody"
+    ],
+    "gender": "unisex",
+    "dupe_info": null,
+    "price_basis": "Offisiell pris",
+    "is_estimated": false,
+    "elo": 1279
+  },
+  {
+    "slug": "maison-fictive-iris-poudre",
+    "name": "Iris Poudre",
+    "house": "Maison Fictive",
+    "rarity": "epic",
+    "price_usd": 260,
+    "family_raw": "Pudder/blomster",
+    "family_tags": [
+      "powdery",
+      "floral"
+    ],
+    "gender": "feminine",
+    "dupe_info": null,
+    "price_basis": "Estimat",
+    "is_estimated": true,
+    "elo": 1360
+  },
+  {
+    "slug": "studio-exemple-sel-de-mer",
+    "name": "Sel de Mer",
+    "house": "Studio Exemple",
+    "rarity": "common",
+    "price_usd": 42,
+    "family_raw": "Akvatisk/sitrus",
+    "family_tags": [
+      "aquatic",
+      "citrus"
+    ],
+    "gender": "unisex",
+    "dupe_info": null,
+    "price_basis": "Offisiell pris",
+    "is_estimated": false,
+    "elo": 1191
+  },
+  {
+    "slug": "atelier-lune-tabac-ambre",
+    "name": "Tabac Ambre",
+    "house": "Atelier Lune",
+    "rarity": "epic",
+    "price_usd": 280,
+    "family_raw": "Ambra/tobakk",
+    "family_tags": [
+      "amber",
+      "smoky"
+    ],
+    "gender": "masculine",
+    "dupe_info": null,
+    "price_basis": "Offisiell pris",
+    "is_estimated": false,
+    "elo": 1361
+  },
+  {
+    "slug": "house-placeholder-lavande-nuit",
+    "name": "Lavande Nuit",
+    "house": "House Placeholder",
+    "rarity": "common",
+    "price_usd": 60,
+    "family_raw": "Aromatisk/frisk",
+    "family_tags": [
+      "aromatic",
+      "fresh"
+    ],
+    "gender": "masculine",
+    "dupe_info": null,
+    "price_basis": "Offisiell pris",
+    "is_estimated": false,
+    "elo": 1194
+  }
+]

@@ -3,7 +3,9 @@ import { SHOWCASE_SLOTS } from "@/config/game";
 import { Crown } from "@/components/ui/Wordmark";
 import type { Profile } from "@/lib/game/types";
 import type { CollectionItem } from "@/lib/game/collection";
-import { CollectionGrid, CollectionTile } from "@/components/collection/CollectionGrid";
+import { CollectionGrid } from "@/components/collection/CollectionGrid";
+import { Showcase } from "./Showcase";
+import { ShareProfile } from "./ShareProfile";
 import Link from "next/link";
 import { frameColor, themeGradient } from "@/lib/premium/cosmetics";
 import { ScentChip } from "@/components/ui/ScentIcon";
@@ -39,59 +41,71 @@ export function ProfileView({
 
   return (
     <div className="space-y-10">
-      <header className="-mx-5 rounded-b-[2rem] px-5 pb-2 pt-6 text-center" style={theme ? { background: theme } : undefined}>
-        <div
-          className="mx-auto grid h-24 w-24 place-items-center rounded-full border border-gold/40 bg-ink-2 text-gold shadow-[0_0_40px_-10px_rgba(201,169,110,0.6)]"
-          style={ring ? { boxShadow: `0 0 0 3px ${ring}, 0 0 40px -6px ${ring}` } : undefined}
-        >
-          <span className="display text-4xl uppercase">{profile.username.slice(0, 1)}</span>
+      <header className="-mx-5 rounded-b-[2rem] px-5 pb-1 pt-6" style={theme ? { background: theme } : undefined}>
+        <div className="flex items-center justify-between">
+          <p className="eyebrow">Profile</p>
+          {profile.is_public && <ShareProfile username={profile.username} />}
         </div>
-        <h1 className="display mt-5 flex items-center justify-center gap-2 text-4xl">
-          {profile.username}
-          {premium && (
-            <span className="text-gold" title="Patron (Premium)">
-              <Crown size={16} />
-              <span className="sr-only">Patron</span>
-            </span>
-          )}
-        </h1>
-        <p className="mt-2 inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.22em] text-gold">
-          <Crown size={13} /> {rank.name}
-        </p>
-        {own && !profile.is_public && <p className="mt-2 text-[11px] text-smoke">Private profile, only you can see it</p>}
+        <div className="mt-4 flex items-center gap-4">
+          <div
+            className="grid h-[72px] w-[72px] shrink-0 place-items-center rounded-full border border-gold/50 bg-gradient-to-b from-ink-3 to-ink text-gold-soft shadow-[0_0_30px_-8px_rgba(201,169,110,0.6)]"
+            style={ring ? { boxShadow: `0 0 0 2px ${ring}, 0 0 30px -6px ${ring}` } : undefined}
+          >
+            <span className="display text-4xl uppercase italic">{profile.username.slice(0, 1)}</span>
+          </div>
+          <div className="min-w-0">
+            <h1 className="display truncate text-[2.4rem] leading-none italic">{profile.username}</h1>
+            <p className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-ivory">
+              <span className="flex items-center gap-1.5">
+                <span className="text-gold">
+                  <Crown size={14} />
+                </span>
+                {rank.name}
+              </span>
+              {premium && (
+                <span className="rounded-full border border-gold/60 px-2.5 py-0.5 text-[10px] tracking-[0.16em] text-gold">Premium</span>
+              )}
+            </p>
+          </div>
+        </div>
+        {own && !profile.is_public && <p className="mt-3 text-[11px] text-smoke">Private profile, only you can see it</p>}
       </header>
 
       {progress && (
-        <div>
-          <div className="flex justify-between text-[11px] text-mist">
-            <span>{profile.rank_points} pts</span>
-            <span>{progress.remaining} to {progress.next.name}</span>
+        <div className="!mt-6">
+          <div className="flex justify-between text-[11px]">
+            <span className="font-semibold text-ivory">{profile.rank_points} pts</span>
+            <span className="text-mist">
+              {progress.remaining} to {progress.next.name}
+            </span>
           </div>
           <div
-            className="mt-2 h-[3px] overflow-hidden rounded-full bg-white/8"
+            className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/8"
             role="progressbar"
             aria-label={`Progress to ${progress.next.name}`}
             aria-valuenow={Math.round(progress.ratio * 100)}
             aria-valuemin={0}
             aria-valuemax={100}
           >
-            <div className="h-full rounded-full bg-gradient-to-r from-gold-deep to-gold-soft" style={{ width: `${progress.ratio * 100}%` }} />
+            <div className="h-full rounded-full bg-gradient-to-r from-gold-deep via-gold to-gold-soft" style={{ width: `${progress.ratio * 100}%` }} />
           </div>
         </div>
       )}
 
-      <dl className="glass grid grid-cols-3 divide-x divide-white/6 rounded-2xl py-4 text-center">
+      <dl className="!mt-6 grid grid-cols-3 divide-x divide-white/8 border-y border-white/8 py-4 text-center">
         {[
           ["Win rate", `${rate}%`],
           ["Wins", profile.wins],
-          ["XP", profile.xp],
+          ["Battles", profile.battles],
         ].map(([k, v]) => (
-          <div key={k as string}>
-            <dt className="text-[10px] uppercase tracking-[0.2em] text-smoke">{k}</dt>
-            <dd className="display mt-1 text-2xl">{v}</dd>
+          <div key={k as string} className="flex flex-col-reverse">
+            <dt className="mt-1 text-[10px] uppercase tracking-[0.2em] text-mist">{k}</dt>
+            <dd className="display text-3xl">{v}</dd>
           </div>
         ))}
       </dl>
+
+      <Showcase pinned={pinned} slots={slots} maxSlots={SHOWCASE_SLOTS.premium} own={!!own} premium={premium} />
 
       {stats && (
         <section aria-labelledby="stats" className="glass rounded-2xl p-5">
@@ -133,31 +147,6 @@ export function ProfileView({
           </p>
         </section>
       )}
-
-      <section aria-labelledby="showcase">
-        <div className="mb-4 flex items-baseline justify-between">
-          <h2 id="showcase" className="display text-2xl">Showcase</h2>
-          {own && !premium && (
-            <Link href="/premium" className="text-[11px] text-mist hover:text-gold">
-              {SHOWCASE_SLOTS.premium} slots with Premium
-            </Link>
-          )}
-        </div>
-        <div className="grid grid-cols-3 gap-3">
-          {Array.from({ length: slots }).map((_, i) =>
-            pinned[i] ? (
-              <CollectionTile key={pinned[i].id} item={pinned[i]} />
-            ) : (
-              <div
-                key={i}
-                className="grid aspect-[3/4] place-items-center rounded-2xl border border-dashed border-gold/20 px-2 text-center text-[10px] uppercase tracking-[0.2em] text-smoke"
-              >
-                {own && collection.length ? "Pin below" : "Empty"}
-              </div>
-            ),
-          )}
-        </div>
-      </section>
 
       <section id="collection" aria-labelledby="collection-title" className="scroll-mt-6">
         <div className="mb-4 flex items-baseline justify-between">

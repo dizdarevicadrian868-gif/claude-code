@@ -19,7 +19,7 @@ export function PerfumeCard({ perfume, size = "md" }: { perfume: PerfumeRow; siz
       <h3 className={`display mt-2 ${sm ? "text-lg" : "text-2xl"}`}>{perfume.name}</h3>
       <p className="mt-0.5 text-[11px] tracking-wide text-mist">{perfume.house}</p>
       {sm && perfume.family_tags.length > 0 && (
-        <p className="mt-1.5 flex justify-center gap-1.5" aria-label={`Scent: ${perfume.family_tags.slice(0, 3).join(", ")}`}>
+        <p className="mt-1.5 flex justify-center gap-1.5" role="img" aria-label={`Scent: ${perfume.family_tags.slice(0, 3).join(", ")}`}>
           {perfume.family_tags.slice(0, 3).map((t) => (
             <ScentIcon key={t} tag={t} size={13} />
           ))}

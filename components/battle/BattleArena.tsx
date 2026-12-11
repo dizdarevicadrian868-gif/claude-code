@@ -11,15 +11,29 @@ import { BATTLE } from "@/config/game";
 import { percentages } from "@/lib/game/battle";
 import { rankFor } from "@/lib/game/ranks";
 import type { SlimPerfume } from "@/lib/perfumes/slim";
-import { duelTotals, vote, type DuelView, type Stats, type VoteResult } from "@/app/(tabs)/battle/actions";
+import {
+  duelTotals,
+  vote,
+  type DuelView,
+  type Stats,
+  type VoteResult,
+} from "@/app/(tabs)/battle/actions";
 
 type Done = Extract<VoteResult, { ok: true }> & { picked: "left" | "right" };
 
-export function BattleArena({ initialDuel, initialStats }: { initialDuel: DuelView | null; initialStats: Stats }) {
+export function BattleArena({
+  initialDuel,
+  initialStats,
+}: {
+  initialDuel: DuelView | null;
+  initialStats: Stats;
+}) {
   const [duel, setDuel] = useState(initialDuel);
   const [stats, setStats] = useState(initialStats);
   const [result, setResult] = useState<Done | null>(null);
-  const [totals, setTotals] = useState<{ left: number; right: number } | null>(null);
+  const [totals, setTotals] = useState<{ left: number; right: number } | null>(
+    null,
+  );
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const nextRef = useRef<DuelView | null>(null);
@@ -61,7 +75,8 @@ export function BattleArena({ initialDuel, initialStats }: { initialDuel: DuelVi
     setResult(null);
     setTotals(null);
     setDuel(nextRef.current);
-    if (!nextRef.current) setError("No new battles right now. Try again later.");
+    if (!nextRef.current)
+      setError("No new battles right now. Try again later.");
   }
 
   const split = totals ? percentages(totals.left, totals.right) : null;
@@ -93,7 +108,11 @@ export function BattleArena({ initialDuel, initialStats }: { initialDuel: DuelVi
                   picked={result?.picked === side}
                   percent={pct ? pct[side] : null}
                   favoured={result ? result.favoured === side : false}
-                  favouredLabel={result?.decidedBy === "crowd" ? "Crowd favourite" : "Rated higher"}
+                  favouredLabel={
+                    result?.decidedBy === "crowd"
+                      ? "Crowd favourite"
+                      : "Rated higher"
+                  }
                 />
               ))}
               <span
@@ -105,13 +124,17 @@ export function BattleArena({ initialDuel, initialStats }: { initialDuel: DuelVi
             </div>
 
             <div aria-live="polite" className="min-h-[148px] pt-6">
-              {pending && !result && <p className="text-center text-sm text-mist">Counting votes…</p>}
+              {pending && !result && (
+                <p className="text-center text-sm text-mist">Counting votes…</p>
+              )}
               {result && <ResultPanel result={result} onNext={next} />}
             </div>
           </motion.div>
         </AnimatePresence>
       ) : (
-        <p className="glass rounded-2xl p-5 text-sm text-mist">{error ?? "No battle available right now."}</p>
+        <p className="glass rounded-2xl p-5 text-sm text-mist">
+          {error ?? "No battle available right now."}
+        </p>
       )}
 
       {error && duel && (
@@ -148,30 +171,48 @@ function Contender({
       disabled={disabled}
       whileTap={disabled ? undefined : { scale: 0.97 }}
       aria-pressed={picked}
-      aria-label={`Vote for ${perfume.name} by ${perfume.house}`}
+      data-vote
       className={`glass relative flex min-h-[268px] flex-col items-center overflow-hidden rounded-3xl px-3 pb-4 pt-5 text-center transition-[border-color,box-shadow] duration-500 ${
-        picked ? "border-gold/70 shadow-[0_0_32px_-8px_rgba(201,169,110,0.7)]" : ""
+        picked
+          ? "border-gold/70 shadow-[0_0_32px_-8px_rgba(201,169,110,0.7)]"
+          : ""
       } ${disabled && !picked ? "opacity-80" : ""}`}
     >
       <PerfumeVisual perfume={perfume} size={84} />
       <RarityBadge rarity={perfume.rarity} className="mt-3" />
-      <span className="display mt-2 line-clamp-3 text-xl leading-tight">{perfume.name}</span>
+      <span className="display mt-2 line-clamp-3 text-xl leading-tight">
+        {perfume.name}
+      </span>
       <span className="mt-1 text-[11px] text-mist">{perfume.house}</span>
       {perfume.family_tags.length > 0 && (
-        <span className="mt-2 flex gap-1.5" aria-label={`Scent: ${perfume.family_tags.slice(0, 3).join(", ")}`}>
-          {perfume.family_tags.slice(0, 3).map((t) => (
-            <ScentIcon key={t} tag={t} size={14} />
-          ))}
-        </span>
+        <>
+          <span className="mt-2 flex gap-1.5" aria-hidden>
+            {perfume.family_tags.slice(0, 3).map((t) => (
+              <ScentIcon key={t} tag={t} size={14} />
+            ))}
+          </span>
+          <span className="sr-only">
+            Scent: {perfume.family_tags.slice(0, 3).join(", ")}.
+          </span>
+        </>
       )}
 
       <span className="mt-auto w-full pt-4">
         {percent === null ? (
-          <span className="block rounded-full border border-gold/30 py-2 text-[11px] uppercase tracking-[0.2em] text-gold">Vote</span>
+          <span className="block rounded-full border border-gold/30 py-2 text-[11px] uppercase tracking-[0.2em] text-gold">
+            Vote
+          </span>
         ) : (
           <>
-            <span className={`display block text-3xl ${leading ? "text-gold" : "text-ivory"}`}>{percent}%</span>
-            <span className="mt-1.5 block h-[3px] overflow-hidden rounded-full bg-white/8" aria-hidden>
+            <span
+              className={`display block text-3xl ${leading ? "text-gold" : "text-ivory"}`}
+            >
+              {percent}%
+            </span>
+            <span
+              className="mt-1.5 block h-[3px] overflow-hidden rounded-full bg-white/8"
+              aria-hidden
+            >
               <motion.span
                 className={`block h-full rounded-full ${leading ? "bg-gradient-to-r from-gold-deep to-gold-soft" : "bg-mist/60"}`}
                 initial={{ width: 0 }}
@@ -197,7 +238,12 @@ function Contender({
 function ResultPanel({ result, onNext }: { result: Done; onNext: () => void }) {
   const crowd = result.decidedBy === "crowd";
   return (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="text-center">
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="text-center"
+    >
       <p className="display text-3xl">
         {result.won ? (
           <>
@@ -208,9 +254,14 @@ function ResultPanel({ result, onNext }: { result: Done; onNext: () => void }) {
         )}
       </p>
       <p className="mt-1.5 text-xs text-mist">
-        {result.won ? `+${result.points} rank points` : "No points this time, and nothing lost."}{" "}
+        {result.won
+          ? `+${result.points} rank points`
+          : "No points this time, and nothing lost."}{" "}
         <span className="text-smoke">
-          · {crowd ? "Decided by the crowd" : `Too few votes yet, so the ratings decided`}
+          ·{" "}
+          {crowd
+            ? "Decided by the crowd"
+            : `Too few votes yet, so the ratings decided`}
         </span>
       </p>
 
@@ -226,7 +277,10 @@ function ResultPanel({ result, onNext }: { result: Done; onNext: () => void }) {
             <p className="eyebrow">Chest earned</p>
             <p className="mt-0.5 text-sm text-ivory">
               You have {result.stats.chests_available} to open.{" "}
-              <Link href="/chests" className="text-gold underline underline-offset-4">
+              <Link
+                href="/chests"
+                className="text-gold underline underline-offset-4"
+              >
                 Open now
               </Link>
             </p>
@@ -260,7 +314,9 @@ function Hud({ stats }: { stats: Stats }) {
         </p>
       </div>
       <div className="text-right">
-        <p className="text-[10px] uppercase tracking-[0.2em] text-smoke">{capped ? "Daily chests done" : "Next chest"}</p>
+        <p className="text-[10px] uppercase tracking-[0.2em] text-smoke">
+          {capped ? "Daily chests done" : "Next chest"}
+        </p>
         <div
           className="mt-1.5 flex justify-end gap-1.5"
           role="img"
@@ -279,7 +335,10 @@ function Hud({ stats }: { stats: Stats }) {
         </div>
         <p className="mt-1 text-[10px] text-mist">
           {stats.chests_available > 0 ? (
-            <Link href="/chests" className="text-gold underline underline-offset-2">
+            <Link
+              href="/chests"
+              className="text-gold underline underline-offset-2"
+            >
               {stats.chests_available} to open
             </Link>
           ) : (

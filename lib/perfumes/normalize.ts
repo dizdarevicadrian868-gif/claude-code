@@ -117,6 +117,7 @@ export type PerfumeRow = {
   image_url: string | null;
   image_credit: string | null;
   image_license: string | null;
+  image_source?: string | null;
 };
 
 /** Finds a CSV column even if the header text varies slightly. */

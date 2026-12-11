@@ -14,6 +14,8 @@ export default function Terms() {
       <p>Premium is an optional subscription for cosmetics and extra statistics. It never affects battles, chests, drop odds or rank. You can cancel at any time in the billing portal. If you are under 18 you need a parent&apos;s or guardian&apos;s permission to subscribe.</p>
       <h2>Perfume information</h2>
       <p>Prices are approximate and some are estimates. Dupe suggestions are opinions, not claims that products are identical. Brand and product names belong to their owners. Scent Crown is not affiliated with any perfume house.</p>
+      <h2>Photos and credits</h2>
+      <p>Some perfume photos are used under open licences. See <a href="/credits" className="underline decoration-gold/50">Credits</a> for sources.</p>
       <h2>Fair play</h2>
       <p>Don&apos;t use bots or multiple accounts to manipulate votes. We may remove votes or accounts that do.</p>
     </LegalPage>

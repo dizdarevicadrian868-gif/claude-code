@@ -78,6 +78,23 @@ if (!hasOwn && !hasFra) {
   }
 }
 
+// Licensed images (data/perfume-images.csv): only rows with a file path, a license and a credit are used.
+if (existsSync("data/perfume-images.csv")) {
+  let applied = 0;
+  for (const img of readCsv("data/perfume-images.csv")) {
+    const row = bySlug.get(img.slug);
+    const path = (img.Bilde ?? "").trim();
+    if (!row || !path || !img.Bildelisens?.trim() || !img.Bildekreditt?.trim()) continue;
+    if (!existsSync(`public${path}`)) { console.warn(`Missing image file: public${path}`); continue; }
+    row.image_url = path;
+    row.image_license = img.Bildelisens.trim();
+    row.image_credit = img.Bildekreditt.trim();
+    row.image_source = (img.Kilde ?? "").trim() || null;
+    applied++;
+  }
+  console.log(`Images: ${applied} licensed images attached.`);
+}
+
 const rows = [...bySlug.values()];
 writeFileSync("data/perfumes.json", JSON.stringify(rows));
 

@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
+import Link from "next/link";
 import { deleteAccount, signOut, updateSettings } from "@/app/(tabs)/profile/actions";
 import type { Profile } from "@/lib/game/types";
 
@@ -33,6 +34,14 @@ export function Settings({ profile }: { profile: Profile }) {
           {pending ? "Saving…" : "Save"}
         </button>
       </form>
+
+      <Link href="/premium" className="glass flex items-center justify-between rounded-2xl px-5 py-4 text-sm">
+        <span>
+          Premium
+          <span className="block text-xs text-mist">Frames, themes, 9 showcase slots and stats. Never affects the game.</span>
+        </span>
+        <span className="text-gold" aria-hidden>→</span>
+      </Link>
 
       <form action={signOut}>
         <button className="w-full rounded-full border border-white/10 py-2.5 text-sm text-mist">Sign out</button>

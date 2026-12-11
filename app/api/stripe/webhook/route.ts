@@ -1,0 +1,36 @@
+import { NextResponse } from "next/server";
+import type Stripe from "stripe";
+import { stripe } from "@/lib/premium/stripe";
+import { rowForEvent } from "@/lib/premium/webhook";
+import { supabaseAdmin } from "@/lib/supabase/server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+/** Stripe → subscriptions table. Signature-checked; the only writer of subscription status. */
+export async function POST(req: Request) {
+  const secret = process.env.STRIPE_WEBHOOK_SECRET;
+  const signature = req.headers.get("stripe-signature");
+  if (!secret || !signature) return NextResponse.json({ error: "Webhook not configured" }, { status: 400 });
+
+  let event: Stripe.Event;
+  try {
+    event = await stripe().webhooks.constructEventAsync(await req.text(), signature, secret);
+  } catch {
+    return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+  }
+
+  const row = rowForEvent(event, { monthly: process.env.STRIPE_PRICE_MONTHLY, yearly: process.env.STRIPE_PRICE_YEARLY });
+  if (!row) return NextResponse.json({ received: true, ignored: event.type });
+
+  const db = supabaseAdmin();
+  let error;
+  if (row.user_id) {
+    ({ error } = await db.from("subscriptions").upsert(row, { onConflict: "user_id" }));
+  } else if (row.stripe_customer_id) {
+    // Subscription made outside our checkout: match it by customer.
+    ({ error } = await db.from("subscriptions").update(row).eq("stripe_customer_id", row.stripe_customer_id));
+  }
+  if (error) return NextResponse.json({ error: "Could not save" }, { status: 500 });
+  return NextResponse.json({ received: true });
+}

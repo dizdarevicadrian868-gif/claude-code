@@ -6,7 +6,7 @@ export default function Privacy() {
   return (
     <LegalPage title="Privacy policy" updated="December 2026">
       <h2>What we collect</h2>
-      <p>Your email address, used only to sign you in. Your nickname and game data: votes, wins, rank, chests, collection and quiz results. If you subscribe to Premium, Stripe handles payment and we store only your subscription status and a Stripe customer ID.</p>
+      <p>Your email address, used only to sign you in. Your nickname and game data: votes, wins, rank, chests, collection and quiz results. If you subscribe to Premium, Stripe handles payment and we store only your subscription status, a Stripe customer ID and your confirmation that you are 18+ or have a parentwe store only your subscription status and a Stripe customer ID.apos;s or guardian&apos;s permission. Deleting your account cancels the subscription.</p>
       <h2>What we don&apos;t do</h2>
       <p>No ads, no tracking for advertising, no selling of data, no photo uploads, and we never show your email to other users.</p>
       <h2>Public profiles</h2>

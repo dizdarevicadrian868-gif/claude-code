@@ -8,6 +8,8 @@ import { getSessionUser } from "@/lib/supabase/server";
 import { supabaseConfigured } from "@/lib/supabase/config";
 import type { Profile } from "@/lib/game/types";
 import { chestPoolSize, getCollection } from "@/lib/game/collection";
+import { getSubscription } from "@/lib/premium/status";
+import { getDetailedStats } from "@/lib/premium/stats";
 
 export const metadata = { title: "Profile" };
 export const dynamic = "force-dynamic";
@@ -38,6 +40,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
     );
   }
 
+  const { premium } = await getSubscription(db, user.id);
   return (
     <div className="space-y-12">
       {(profile.chests_available ?? 0) > 0 && (
@@ -48,7 +51,14 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           <span className="text-gold" aria-hidden>→</span>
         </Link>
       )}
-      <ProfileView profile={profile} own collection={await getCollection(db, user.id)} poolSize={await chestPoolSize()} />
+      <ProfileView
+        profile={profile}
+        own
+        collection={await getCollection(db, user.id)}
+        poolSize={await chestPoolSize()}
+        premium={premium}
+        stats={premium ? await getDetailedStats(db, user.id) : null}
+      />
       <Settings profile={profile} />
     </div>
   );

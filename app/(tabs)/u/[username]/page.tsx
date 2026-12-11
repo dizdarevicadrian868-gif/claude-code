@@ -3,6 +3,7 @@ import { ProfileView } from "@/components/profile/ProfileView";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/game/types";
 import { chestPoolSize, getCollection } from "@/lib/game/collection";
+import { isPremiumUser } from "@/lib/premium/status";
 
 export const dynamic = "force-dynamic";
 
@@ -21,5 +22,6 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
     .eq("username", username)
     .maybeSingle<Profile>();
   if (!data) notFound();
-  return <ProfileView profile={data} collection={await getCollection(db, data.id)} poolSize={await chestPoolSize()} />;
+  const [collection, poolSize, premium] = await Promise.all([getCollection(db, data.id), chestPoolSize(), isPremiumUser(db, data.id)]);
+  return <ProfileView profile={data} collection={collection} poolSize={poolSize} premium={premium} />;
 }

@@ -15,7 +15,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import Papa from "papaparse";
 import { createClient } from "@supabase/supabase-js";
-import { normalizeRecord, slugify, type PerfumeRow } from "../lib/perfumes/normalize";
+import { normalizeRecord, parsePrice, rarityFromPrice, slugify, type PerfumeRow } from "../lib/perfumes/normalize";
 import { fraToRow, type PriceMatch } from "../lib/perfumes/fra";
 
 const TOP_N = 4000;
@@ -76,6 +76,39 @@ if (!hasOwn && !hasFra) {
     const row = normalizeRecord(rec);
     add(row && { ...row, source: "sample" }, "sample");
   }
+}
+
+// Curated list (data/curated-perfumes.csv): 50 popular perfumes with approximate US retail
+// prices from public guides. A row with a Slug that already exists only fills in a missing price;
+// verified ScentPrice prices are kept. A row without a match is added as a new perfume, with a
+// popularity that puts it in the battle pool (these are well-known, much-worn perfumes).
+const CURATED = "data/curated-perfumes.csv";
+const CURATED_BASIS = "Approx. US retail (GQ, Men's Journal, Robb Report, Forbes, Blade Concept, Sensabeauty)";
+const CURATED_POPULARITY = 5000;
+if (existsSync(CURATED)) {
+  let priced = 0;
+  let added = 0;
+  for (const rec of readCsv(CURATED)) {
+    const existing = rec.Slug ? bySlug.get(rec.Slug.trim()) : undefined;
+    const price = parsePrice(rec["Pris USD (ca.)"]);
+    if (existing) {
+      if (existing.price_usd == null && price != null) {
+        existing.price_usd = price;
+        existing.rarity = rarityFromPrice(price);
+        existing.chest_eligible = true;
+        existing.price_basis = CURATED_BASIS;
+        existing.is_estimated = true;
+        priced++;
+      }
+      continue;
+    }
+    if (rec.Slug?.trim()) console.warn(`Curated: slug not found, adding as new: ${rec.Slug}`);
+    const row = normalizeRecord({ ...rec, Prisgrunnlag: CURATED_BASIS });
+    if (!row || bySlug.has(row.slug)) continue;
+    bySlug.set(row.slug, { ...row, popularity: CURATED_POPULARITY, is_estimated: true });
+    added++;
+  }
+  console.log(`Curated list: ${priced} prices filled in, ${added} perfumes added.`);
 }
 
 // Licensed images (data/perfume-images.csv): only rows with a file path, a license and a credit are used.

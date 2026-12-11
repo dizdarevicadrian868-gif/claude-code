@@ -188,7 +188,7 @@ function Contender({
         <>
           <span className="mt-2 flex gap-1.5" aria-hidden>
             {perfume.family_tags.slice(0, 3).map((t) => (
-              <ScentIcon key={t} tag={t} size={14} />
+              <ScentIcon key={t} tag={t} size={22} />
             ))}
           </span>
           <span className="sr-only">

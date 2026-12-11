@@ -21,7 +21,7 @@ export function PerfumeCard({ perfume, size = "md" }: { perfume: PerfumeRow; siz
       {sm && perfume.family_tags.length > 0 && (
         <p className="mt-1.5 flex justify-center gap-1.5" role="img" aria-label={`Scent: ${perfume.family_tags.slice(0, 3).join(", ")}`}>
           {perfume.family_tags.slice(0, 3).map((t) => (
-            <ScentIcon key={t} tag={t} size={13} />
+            <ScentIcon key={t} tag={t} size={20} />
           ))}
         </p>
       )}

@@ -11,8 +11,8 @@ export const AXIS_LABEL: Record<Axis, string> = {
 };
 
 export const AXIS_COLOR: Record<Axis, string> = {
-  fresh: "#9fd3c7", citrus: "#e8c547", aquatic: "#5fa8d3", green: "#8fb573", floral: "#e3a0b8",
-  fruity: "#e07a6a", sweet: "#e6a57a", woody: "#a07c58", spicy: "#c2553a", amber: "#d08a3c",
+  fresh: "#3FBFA6", citrus: "#E8C547", aquatic: "#3D8FE8", green: "#6DBE6A", floral: "#B784E0",
+  fruity: "#D94A5A", sweet: "#E58FB8", woody: "#C98A4A", spicy: "#D9483B", amber: "#E39236",
 };
 
 /** How each perfume tag contributes to the axes. */

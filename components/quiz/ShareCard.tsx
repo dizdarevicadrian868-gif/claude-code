@@ -3,10 +3,10 @@ import { useState } from "react";
 
 type Format = "square" | "story";
 
-export function ShareCard({ encoded, username }: { encoded: string; username?: string }) {
+export function ShareCard({ encoded, best }: { encoded: string; best?: { slug: string; score: number } | null }) {
   const [format, setFormat] = useState<Format>("square");
   const [busy, setBusy] = useState(false);
-  const qs = new URLSearchParams({ d: encoded, f: format, ...(username ? { u: username } : {}) });
+  const qs = new URLSearchParams({ d: encoded, f: format, ...(best ? { m: best.slug, p: String(Math.round(best.score * 100)) } : {}) });
   const url = `/api/scent-card?${qs}`;
 
   async function share() {
@@ -51,7 +51,7 @@ export function ShareCard({ encoded, username }: { encoded: string; username?: s
           </button>
         ))}
       </div>
-      <div className={`mx-auto mt-4 overflow-hidden rounded-2xl border border-white/10 ${format === "square" ? "aspect-square w-full" : "aspect-[9/16] w-3/4"}`}>
+      <div className={`mx-auto mt-4 overflow-hidden rounded-2xl ${format === "square" ? "aspect-square w-full" : "aspect-[9/16] w-3/4"}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={url} alt="Preview of your scent DNA card" className="h-full w-full object-cover" />
       </div>

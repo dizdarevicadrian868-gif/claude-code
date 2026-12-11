@@ -11,6 +11,7 @@ import { ARCHETYPES } from "@/lib/bottles/archetypes";
 import { BATTLE } from "@/config/game";
 import { getSessionUser } from "@/lib/supabase/server";
 import { Crown } from "@/components/ui/Wordmark";
+import { ScentIcon } from "@/components/ui/ScentIcon";
 
 function dailyPair<T>(items: T[]): [T, T] | null {
   if (items.length < 2) return null;
@@ -124,7 +125,12 @@ export default async function HomePage() {
                   {p.rarity ? (
                     <RarityBadge rarity={p.rarity} className="mt-2" />
                   ) : (
-                    <p className="mt-2.5 text-[10px] uppercase tracking-[0.22em] text-smoke">{p.family_tags[0] ?? ""}</p>
+                    p.family_tags[0] && (
+                      <p className="mt-2 flex items-center gap-1.5 text-[10px] uppercase tracking-[0.22em] text-smoke">
+                        <ScentIcon tag={p.family_tags[0]} size={18} />
+                        {p.family_tags[0]}
+                      </p>
+                    )
                   )}
                 </div>
               ))}

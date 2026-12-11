@@ -6,10 +6,10 @@ import type { Match } from "@/app/(tabs)/quiz/actions";
 import { PerfumeVisual } from "@/components/bottle/PerfumeVisual";
 import { RarityBadge, rarityMeta } from "@/components/ui/rarity";
 import { Crown } from "@/components/ui/Wordmark";
+import { ScentChip, ScentIcon } from "@/components/ui/ScentIcon";
 import { formatPrice } from "@/components/cards/MiniPerfume";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const pct = (m: Match) => Math.round(m.score * 100);
 
 /** Hero of the quiz result: archetype, accord bar and top matches. */
@@ -81,7 +81,7 @@ export function DnaResult({ result, matches, onRetake }: { result: Scores; match
       <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5" aria-label="Family scores">
         {top.map((a) => (
           <li key={a} className="flex items-center gap-1.5 text-xs">
-            <span className="h-2 w-2 rounded-full" style={{ background: AXIS_COLOR[a] }} aria-hidden />
+            <ScentIcon tag={a} size={22} />
             <span className="text-ivory">{AXIS_LABEL[a]}</span>
             <span className="tabular-nums text-mist">{result[a]}</span>
           </li>
@@ -118,7 +118,11 @@ export function DnaResult({ result, matches, onRetake }: { result: Scores; match
                 <RarityBadge rarity={first.rarity} />
               </div>
               {first.family_tags.length > 0 && (
-                <p className="mt-1.5 truncate text-[11px] text-smoke">{first.family_tags.slice(0, 2).map(cap).join(" · ")}</p>
+                <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
+                  {first.family_tags.slice(0, 2).map((t) => (
+                    <ScentChip key={t} tag={t} />
+                  ))}
+                </p>
               )}
             </div>
             <div className="shrink-0 text-center">
@@ -136,10 +140,14 @@ export function DnaResult({ result, matches, onRetake }: { result: Scores; match
             <PerfumeVisual perfume={m} size={44} />
             <div className="min-w-0 flex-1">
               <p className="display truncate text-xl leading-tight italic">{m.name}</p>
-              <p className="truncate text-[11px] text-mist">
-                {m.house}
-                {m.family_tags.length > 0 && ` · ${m.family_tags.slice(0, 2).map(cap).join(", ")}`}
-              </p>
+              <p className="truncate text-[11px] text-mist">{m.house}</p>
+              {m.family_tags.length > 0 && (
+                <p className="mt-1 flex gap-x-3">
+                  {m.family_tags.slice(0, 2).map((t) => (
+                    <ScentChip key={t} tag={t} size={16} />
+                  ))}
+                </p>
+              )}
             </div>
             <p className="shrink-0 text-sm tabular-nums text-gold">
               {pct(m)}%<span className="sr-only"> match</span>

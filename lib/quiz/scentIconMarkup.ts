@@ -24,8 +24,8 @@ import { AXIS_COLOR, type Axis } from "./families";
 
 /** Tag colors for tags that are not one of the ten axes. */
 const EXTRA_COLOR: Record<string, string> = {
-  vanilla: "#ecd3a0", gourmand: "#b9825a", oud: "#7a5236", smoky: "#8a8480",
-  leather: "#8b6248", musky: "#c9bfb2", powdery: "#d8c3d9", aromatic: "#8d8fc4",
+  vanilla: "#E8C98A", gourmand: "#B07A4E", oud: "#D0506E", smoky: "#9A9AA0",
+  leather: "#B5703F", musky: "#E6D8C0", powdery: "#C9A6E6", aromatic: "#8C8FE8",
 };
 
 export function scentColor(tag: string): string {

@@ -40,7 +40,7 @@ export default async function PerfumePage({ params }: { params: Promise<{ slug: 
         {p.family_tags.length > 0 && (
           <p className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1.5">
             {p.family_tags.map((t) => (
-              <ScentChip key={t} tag={t} />
+              <ScentChip key={t} tag={t} size={26} />
             ))}
           </p>
         )}

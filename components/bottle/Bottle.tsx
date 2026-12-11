@@ -188,7 +188,7 @@ const GLOW: Record<string, string> = {
   aromatic: "#8f96f0",
 };
 
-function glowFor(tags: string[]) {
+export function glowFor(tags: string[]) {
   return GLOW[tags.find((t) => GLOW[t]) ?? ""] ?? "#d9a441";
 }
 

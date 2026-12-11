@@ -435,10 +435,10 @@
 "fra_brand": "dior",
 "fra_perfume": "dior-addict",
 "rating_count": "14456",
-"price_usd": 165.0,
-"sp_slug": "dior-dior-addict-edp",
-"sp_name": "Dior Dior Addict EDP",
-"match": "name"
+"price_usd": null,
+"sp_slug": null,
+"sp_name": null,
+"match": ""
 },
 {
 "fra_brand": "yves-saint-laurent",
@@ -1209,10 +1209,10 @@
 "fra_brand": "gucci",
 "fra_perfume": "gucci-guilty",
 "rating_count": "9402",
-"price_usd": 155.0,
-"sp_slug": "gucci-guilty-parfum",
-"sp_name": "Gucci Guilty Parfum",
-"match": "name"
+"price_usd": null,
+"sp_slug": null,
+"sp_name": null,
+"match": ""
 },
 {
 "fra_brand": "bvlgari",
@@ -1632,10 +1632,10 @@
 "fra_brand": "guerlain",
 "fra_perfume": "insolence",
 "rating_count": "7871",
-"price_usd": 150.0,
-"sp_slug": "guerlain-insolence-edp",
-"sp_name": "Guerlain Insolence EDP",
-"match": "name"
+"price_usd": null,
+"sp_slug": null,
+"sp_name": null,
+"match": ""
 },
 {
 "fra_brand": "burberry",
@@ -1767,10 +1767,10 @@
 "fra_brand": "dior",
 "fra_perfume": "miss-dior-cherie",
 "rating_count": "7457",
-"price_usd": 160.0,
-"sp_slug": "dior-miss-dior-cherie-edp",
-"sp_name": "Dior Miss Dior Cherie EDP",
-"match": "name"
+"price_usd": null,
+"sp_slug": null,
+"sp_name": null,
+"match": ""
 },
 {
 "fra_brand": "hermes",
@@ -4260,10 +4260,10 @@
 "fra_brand": "hermes",
 "fra_perfume": "voyage-d-hermes",
 "rating_count": "4244",
-"price_usd": 165.0,
-"sp_slug": "hermes-voyage-d-hermes-parfum",
-"sp_name": "Hermes Voyage d'Hermes Parfum",
-"match": "name"
+"price_usd": null,
+"sp_slug": null,
+"sp_name": null,
+"match": ""
 },
 {
 "fra_brand": "hermes",
@@ -5223,10 +5223,10 @@
 "fra_brand": "guerlain",
 "fra_perfume": "l-instant-de-guerlain-pour-homme",
 "rating_count": "3632",
-"price_usd": 145.0,
-"sp_slug": "guerlain-l-instant-de-guerlain-pour-homme-edp",
-"sp_name": "Guerlain L'Instant de Guerlain Pour Homme EDP",
-"match": "name"
+"price_usd": null,
+"sp_slug": null,
+"sp_name": null,
+"match": ""
 },
 {
 "fra_brand": "bvlgari",
@@ -6312,9 +6312,9 @@
 "fra_brand": "givenchy",
 "fra_perfume": "l-interdit-eau-de-parfum-intense",
 "rating_count": "3110",
-"price_usd": 142.0,
-"sp_slug": "givenchy-l-interdit-edp",
-"sp_name": "Givenchy L'Interdit EDP",
+"price_usd": 148.0,
+"sp_slug": "givenchy-l-interdit-intense-edp",
+"sp_name": "Givenchy L'Interdit Intense EDP",
 "match": "name+concentration"
 },
 {
@@ -6357,9 +6357,9 @@
 "fra_brand": "guerlain",
 "fra_perfume": "mon-guerlain-eau-de-parfum-intense",
 "rating_count": "3096",
-"price_usd": 145.0,
-"sp_slug": "guerlain-mon-guerlain-edp",
-"sp_name": "Guerlain Mon Guerlain EDP",
+"price_usd": 160.0,
+"sp_slug": "guerlain-mon-guerlain-intense-edp",
+"sp_name": "Guerlain Mon Guerlain Intense EDP",
 "match": "name+concentration"
 },
 {
@@ -7122,10 +7122,10 @@
 "fra_brand": "boucheron",
 "fra_perfume": "jaipur-homme",
 "rating_count": "2850",
-"price_usd": 62.0,
-"sp_slug": "boucheron-jaipur-homme-edp",
-"sp_name": "Boucheron Jaipur Homme EDP",
-"match": "name"
+"price_usd": null,
+"sp_slug": null,
+"sp_name": null,
+"match": ""
 },
 {
 "fra_brand": "zadig-voltaire",
@@ -7734,10 +7734,10 @@
 "fra_brand": "giorgio-armani",
 "fra_perfume": "si-intense",
 "rating_count": "2701",
-"price_usd": 160.0,
-"sp_slug": "giorgio-armani-si-intense-edp",
-"sp_name": "Giorgio Armani Si Intense EDP",
-"match": "name"
+"price_usd": null,
+"sp_slug": null,
+"sp_name": null,
+"match": ""
 },
 {
 "fra_brand": "giorgio-armani",
@@ -8301,10 +8301,10 @@
 "fra_brand": "dolce-gabbana",
 "fra_perfume": "the-only-one-eau-de-parfum-intense",
 "rating_count": "2555",
-"price_usd": 135.0,
-"sp_slug": "dolce-gabbana-the-only-one-edp",
-"sp_name": "Dolce & Gabbana The Only One EDP",
-"match": "name+concentration"
+"price_usd": null,
+"sp_slug": null,
+"sp_name": null,
+"match": ""
 },
 {
 "fra_brand": "maison-francis-kurkdjian",
@@ -10533,10 +10533,10 @@
 "fra_brand": "antonio-banderas",
 "fra_perfume": "blue-seduction",
 "rating_count": "2040",
-"price_usd": 35.0,
-"sp_slug": "antonio-banderas-blue-seduction-edt",
-"sp_name": "Antonio Banderas Blue Seduction EDT",
-"match": "name"
+"price_usd": null,
+"sp_slug": null,
+"sp_name": null,
+"match": ""
 },
 {
 "fra_brand": "valentino",
@@ -10695,10 +10695,10 @@
 "fra_brand": "kenzo",
 "fra_perfume": "kenzo-homme-eau-de-toilette-intense",
 "rating_count": "2018",
-"price_usd": null,
-"sp_slug": null,
-"sp_name": null,
-"match": ""
+"price_usd": 105.0,
+"sp_slug": "kenzo-kenzo-homme-intense-edt",
+"sp_name": "Kenzo Kenzo Homme Intense EDT",
+"match": "name+concentration"
 },
 {
 "fra_brand": "lancome",
@@ -11163,10 +11163,10 @@
 "fra_brand": "diptyque",
 "fra_perfume": "eau-rose",
 "rating_count": "1948",
-"price_usd": 230.0,
-"sp_slug": "diptyque-eau-rose-edp",
-"sp_name": "Diptyque Eau Rose EDP",
-"match": "name"
+"price_usd": null,
+"sp_slug": null,
+"sp_name": null,
+"match": ""
 },
 {
 "fra_brand": "montale",
@@ -12477,10 +12477,10 @@
 "fra_brand": "givenchy",
 "fra_perfume": "gentleman-eau-de-toilette-intense",
 "rating_count": "1776",
-"price_usd": 108.0,
-"sp_slug": "givenchy-gentleman-edt",
-"sp_name": "Givenchy Gentleman EDT",
-"match": "name+concentration"
+"price_usd": null,
+"sp_slug": null,
+"sp_name": null,
+"match": ""
 },
 {
 "fra_brand": "goutal",
@@ -13665,9 +13665,9 @@
 "fra_brand": "yves-saint-laurent",
 "fra_perfume": "y-eau-de-parfum-intense",
 "rating_count": "1644",
-"price_usd": 150.0,
-"sp_slug": "yves-saint-laurent-y-edp",
-"sp_name": "Yves Saint Laurent Y EDP",
+"price_usd": 155.0,
+"sp_slug": "yves-saint-laurent-y-intense-edp",
+"sp_name": "Yves Saint Laurent Y Intense EDP",
 "match": "name+concentration"
 },
 {
@@ -14592,10 +14592,10 @@
 "fra_brand": "burberry",
 "fra_perfume": "mr-burberry",
 "rating_count": "1545",
-"price_usd": 108.0,
-"sp_slug": "burberry-mr-burberry-edp",
-"sp_name": "Burberry Mr. Burberry EDP",
-"match": "name"
+"price_usd": null,
+"sp_slug": null,
+"sp_name": null,
+"match": ""
 },
 {
 "fra_brand": "zoologist-perfumes",
@@ -16176,10 +16176,10 @@
 "fra_brand": "john-varvatos",
 "fra_perfume": "john-varvatos",
 "rating_count": "1394",
-"price_usd": 92.0,
-"sp_slug": "john-varvatos-john-varvatos-edt",
-"sp_name": "John Varvatos John Varvatos EDT",
-"match": "name"
+"price_usd": null,
+"sp_slug": null,
+"sp_name": null,
+"match": ""
 },
 {
 "fra_brand": "hugo-boss",
@@ -16248,10 +16248,10 @@
 "fra_brand": "dolce-gabbana",
 "fra_perfume": "the-one-for-men-eau-de-parfum-intense",
 "rating_count": "1389",
-"price_usd": 132.0,
-"sp_slug": "dolce-gabbana-the-one-for-men-edp",
-"sp_name": "Dolce & Gabbana The One for Men EDP",
-"match": "name+concentration"
+"price_usd": null,
+"sp_slug": null,
+"sp_name": null,
+"match": ""
 },
 {
 "fra_brand": "oriflame",
@@ -18417,10 +18417,10 @@
 "fra_brand": "tom-ford",
 "fra_perfume": "costa-azzurra",
 "rating_count": "1233",
-"price_usd": 160.0,
-"sp_slug": "tom-ford-costa-azzurra-edp",
-"sp_name": "Tom Ford Costa Azzurra EDP",
-"match": "name (default concentration)"
+"price_usd": null,
+"sp_slug": null,
+"sp_name": null,
+"match": ""
 },
 {
 "fra_brand": "tom-ford",
@@ -25644,10 +25644,10 @@
 "fra_brand": "kenneth-cole",
 "fra_perfume": "black",
 "rating_count": "882",
-"price_usd": 62.0,
-"sp_slug": "kenneth-cole-black-edt",
-"sp_name": "Kenneth Cole Black EDT",
-"match": "name"
+"price_usd": null,
+"sp_slug": null,
+"sp_name": null,
+"match": ""
 },
 {
 "fra_brand": "louis-feraud",
@@ -28425,10 +28425,10 @@
 "fra_brand": "guerlain",
 "fra_perfume": "insolence-eau-de-parfum",
 "rating_count": "790",
-"price_usd": 150.0,
-"sp_slug": "guerlain-insolence-edp",
-"sp_name": "Guerlain Insolence EDP",
-"match": "name+concentration"
+"price_usd": null,
+"sp_slug": null,
+"sp_name": null,
+"match": ""
 },
 {
 "fra_brand": "ralph-lauren",
@@ -33150,10 +33150,10 @@
 "fra_brand": "kenzo",
 "fra_perfume": "kenzo-homme-eau-de-parfum",
 "rating_count": "660",
-"price_usd": 112.0,
-"sp_slug": "kenzo-kenzo-homme-edp",
-"sp_name": "Kenzo Kenzo Homme EDP",
-"match": "name+concentration"
+"price_usd": null,
+"sp_slug": null,
+"sp_name": null,
+"match": ""
 },
 {
 "fra_brand": "christian-lacroix",
@@ -34878,9 +34878,9 @@
 "fra_brand": "giorgio-armani",
 "fra_perfume": "si-eau-de-parfum-intense",
 "rating_count": "625",
-"price_usd": 150.0,
-"sp_slug": "giorgio-armani-si-edp",
-"sp_name": "Giorgio Armani Si EDP",
+"price_usd": 160.0,
+"sp_slug": "giorgio-armani-si-intense-edp",
+"sp_name": "Giorgio Armani Si Intense EDP",
 "match": "name+concentration"
 },
 {

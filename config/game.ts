@@ -14,12 +14,15 @@ export const CHEST_ODDS: Record<Rarity, number> = {
   legendary: 4,
 };
 
-/** Price bands (USD) used when the CSV has no usable rarity suggestion. */
+/**
+ * Rarity is set by retail price (USD):
+ *   Common under $60 · Rare $60–129 · Epic $130–249 · Legendary $250 and up.
+ */
 export const RARITY_PRICE_FLOORS: Record<Rarity, number> = {
   common: 0,
-  rare: 80,
-  epic: 180,
-  legendary: 350,
+  rare: 60,
+  epic: 130,
+  legendary: 250,
 };
 
 export const BATTLE = {

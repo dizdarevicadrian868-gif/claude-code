@@ -40,7 +40,27 @@ export function RarityIcon({ rarity, size = 12 }: { rarity: Rarity; size?: numbe
   }
 }
 
-export function RarityBadge({ rarity, className = "" }: { rarity: Rarity; className?: string }) {
+/** Neutral look for perfumes without a reliable price (no rarity, not in chests). */
+export const UNRATED_META = { label: "Unrated", color: "var(--color-smoke)", glow: "rgba(109,106,101,0.25)" };
+
+export function rarityMeta(rarity: Rarity | null) {
+  return rarity ? RARITY_META[rarity] : UNRATED_META;
+}
+
+export function RarityBadge({ rarity, className = "" }: { rarity: Rarity | null; className?: string }) {
+  if (!rarity) {
+    return (
+      <span
+        className={`inline-flex items-center gap-1.5 rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.18em] text-smoke ${className}`}
+        title="No verified price yet, so no rarity"
+      >
+        <svg width="10" height="10" viewBox="0 0 16 16" aria-hidden>
+          <path d="M4 8h8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+        Unrated
+      </span>
+    );
+  }
   const m = RARITY_META[rarity];
   return (
     <span

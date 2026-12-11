@@ -1,5 +1,5 @@
 import { PerfumeVisual } from "@/components/bottle/PerfumeVisual";
-import { RarityBadge, RARITY_META } from "@/components/ui/rarity";
+import { RarityBadge, rarityMeta } from "@/components/ui/rarity";
 import { ScentChip } from "@/components/ui/ScentIcon";
 import type { SlimPerfume } from "@/lib/perfumes/slim";
 
@@ -13,7 +13,7 @@ export function MiniPerfume({ perfume, note, index }: { perfume: SlimPerfume; no
   return (
     <div
       className="glass flex items-center gap-4 rounded-2xl p-3 pr-4"
-      style={{ borderColor: `color-mix(in srgb, ${RARITY_META[perfume.rarity].color} 30%, transparent)` }}
+      style={{ borderColor: `color-mix(in srgb, ${rarityMeta(perfume.rarity).color} 30%, transparent)` }}
     >
       {index != null && <span className="display w-5 text-center text-2xl text-gold">{index}</span>}
       <PerfumeVisual perfume={perfume} size={44} />

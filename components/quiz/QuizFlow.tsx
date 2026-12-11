@@ -1,20 +1,19 @@
 "use client";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { QUESTIONS, scoreAnswers } from "@/lib/quiz/questions";
-import { AXIS_COLOR, AXIS_LABEL, archetype, decodeScores, encodeScores, rankMatches, topAxes, type Scores } from "@/lib/quiz/families";
-import { saveQuizResult } from "@/app/(tabs)/quiz/actions";
+import { AXIS_COLOR, AXIS_LABEL, archetype, decodeScores, encodeScores, topAxes, type Scores } from "@/lib/quiz/families";
+import { getMatches, saveQuizResult, type Match } from "@/app/(tabs)/quiz/actions";
 import { DnaFlower } from "./DnaFlower";
 import { ShareCard } from "./ShareCard";
 import { MiniPerfume } from "@/components/cards/MiniPerfume";
 import { ScentIcon } from "@/components/ui/ScentIcon";
-import type { SlimPerfume } from "@/lib/perfumes/slim";
 
 const STORE_KEY = "sc.quiz";
 type Stored = { answers: number[]; done?: string };
 
-export function QuizFlow({ perfumes, signedIn, username }: { perfumes: SlimPerfume[]; signedIn: boolean; username?: string }) {
+export function QuizFlow({ signedIn, username }: { signedIn: boolean; username?: string }) {
   const [answers, setAnswers] = useState<number[]>([]);
   const [step, setStep] = useState(-1); // -1 intro, 0..n-1 questions, n result
   const [result, setResult] = useState<Scores | null>(null);
@@ -35,7 +34,15 @@ export function QuizFlow({ perfumes, signedIn, username }: { perfumes: SlimPerfu
     } catch {}
   }, [n]);
 
-  const matches = useMemo(() => (result ? rankMatches(result, perfumes, 3) : []), [result, perfumes]);
+  const [matches, setMatches] = useState<Match[] | null>(null);
+  useEffect(() => {
+    if (!result) return setMatches(null);
+    let alive = true;
+    getMatches(encodeScores(result)).then((m) => alive && setMatches(m)).catch(() => alive && setMatches([]));
+    return () => {
+      alive = false;
+    };
+  }, [result]);
 
   function choose(i: number) {
     const next = [...answers.slice(0, step), i];
@@ -51,8 +58,7 @@ export function QuizFlow({ perfumes, signedIn, username }: { perfumes: SlimPerfu
     setStep(n);
     localStorage.setItem(STORE_KEY, JSON.stringify({ answers: next, done: enc }));
     if (signedIn) {
-      const top = rankMatches(scores, perfumes, 3).map((p) => p.slug);
-      startTransition(async () => setSaved((await saveQuizResult(enc, top)).saved));
+      startTransition(async () => setSaved((await saveQuizResult(enc)).saved));
     }
   }
 
@@ -168,9 +174,12 @@ export function QuizFlow({ perfumes, signedIn, username }: { perfumes: SlimPerfu
 
       <h2 className="display mt-12 text-left text-2xl">Your top matches</h2>
       <div className="mt-4 space-y-3 text-left">
-        {matches.map((p, i) => (
-          <MiniPerfume key={p.slug} perfume={p} index={i + 1} note={`${Math.round(p.score * 100)}% match`} />
-        ))}
+        {matches === null
+          ? [0, 1, 2].map((i) => <div key={i} className="glass h-[86px] animate-pulse rounded-2xl" aria-hidden />)
+          : matches.map((p, i) => (
+              <MiniPerfume key={p.slug} perfume={p} index={i + 1} note={`${Math.round(p.score * 100)}% match`} />
+            ))}
+        {matches?.length === 0 && <p className="text-sm text-mist">Couldn&apos;t load matches. Try again later.</p>}
       </div>
 
       <ShareCard encoded={encodeScores(result)} username={username} />

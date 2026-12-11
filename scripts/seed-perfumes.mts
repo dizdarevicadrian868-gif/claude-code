@@ -1,35 +1,92 @@
 /**
- * Imports perfumes.csv into the `perfumes` table.
- *   npm run seed                     -> reads ./perfumes.csv
- *   npm run seed -- data/other.csv   -> reads another file
- * Always writes data/perfumes.json (used by demo mode when Supabase isn't configured).
- * Upserts into Supabase only when NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set in .env.local.
+ * Builds the perfume catalogue and (optionally) upserts it into Supabase.
+ *
+ *   npm run seed
+ *
+ * Sources, in priority order:
+ *   1. perfumes.csv (your own list: prices, rarity, Dupe-info). Wins on duplicates.
+ *   2. fra_cleaned.csv: the TOP_N most-rated perfumes, with retail prices from
+ *      data/prices/top4000-price-matches.json where a strict match was found.
+ *   3. data/sample-perfumes.csv, only when neither file above exists.
+ *
+ * Always writes data/perfumes.json (used by demo mode). Upserts into Supabase only when
+ * NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set in .env.local.
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import Papa from "papaparse";
 import { createClient } from "@supabase/supabase-js";
-import { normalizeRecord, type PerfumeRow } from "../lib/perfumes/normalize";
+import { normalizeRecord, slugify, type PerfumeRow } from "../lib/perfumes/normalize";
+import { fraToRow, type PriceMatch } from "../lib/perfumes/fra";
 
-const file = process.argv[2] ?? (existsSync("perfumes.csv") ? "perfumes.csv" : "data/sample-perfumes.csv");
-const text = readFileSync(file, "utf8").replace(/^﻿/, "");
-const delimiter = text.split("\n")[0].includes(";") && !text.split("\n")[0].includes(",") ? ";" : ",";
-const parsed = Papa.parse<Record<string, string>>(text, { header: true, skipEmptyLines: true, delimiter });
+const TOP_N = 4000;
+const PRICES = "data/prices/top4000-price-matches.json";
+const RETAIL = "data/prices/scentprice-retail-2026-12-11.json";
+
+function readCsv(file: string, encoding: BufferEncoding = "utf8") {
+  const text = readFileSync(file, encoding).replace(/^﻿/, "");
+  const head = text.slice(0, text.indexOf("\n"));
+  const delimiter = head.split(";").length > head.split(",").length ? ";" : ",";
+  return Papa.parse<Record<string, string>>(text, { header: true, skipEmptyLines: true, delimiter }).data;
+}
 
 const bySlug = new Map<string, PerfumeRow>();
-let skipped = 0;
-for (const rec of parsed.data) {
-  const row = normalizeRecord(rec);
-  if (!row) { skipped++; continue; }
-  if (bySlug.has(row.slug)) { skipped++; continue; }
-  bySlug.set(row.slug, row);
-}
-const rows = [...bySlug.values()];
-const untagged = rows.filter((r) => r.family_tags.length === 0);
+const counts = { own: 0, dataset: 0, sample: 0, duplicate: 0, skipped: 0 };
 
-writeFileSync("data/perfumes.json", JSON.stringify(rows, null, 2));
-console.log(`Read ${file}: ${rows.length} perfumes, ${skipped} skipped (empty or duplicate).`);
-console.log(`Estimated prices: ${rows.filter((r) => r.is_estimated).length}`);
-if (untagged.length) console.warn(`No scent tag for: ${untagged.map((r) => `${r.name} ("${r.family_raw}")`).join(", ")}`);
+const GENDER_WORD = { feminine: "for Women", masculine: "for Men", unisex: "Unisex" } as const;
+
+function add(row: PerfumeRow | null, source: keyof typeof counts) {
+  if (!row) return void counts.skipped++;
+  const clash = bySlug.get(row.slug);
+  // Same name, different marketed gender (e.g. a men's and a women's version): keep both, labelled.
+  if (clash && clash.gender !== row.gender && !/\b(women|men|unisex)\b/i.test(row.name)) {
+    row = { ...row, name: `${row.name} ${GENDER_WORD[row.gender]}` };
+    row.slug = slugify(`${row.house} ${row.name}`);
+  }
+  if (bySlug.has(row.slug)) return void counts.duplicate++;
+  bySlug.set(row.slug, row);
+  counts[source]++;
+}
+
+const hasOwn = existsSync("perfumes.csv");
+const hasFra = existsSync("fra_cleaned.csv");
+
+if (hasOwn) for (const rec of readCsv("perfumes.csv")) add(normalizeRecord(rec), "own");
+
+if (hasFra) {
+  const matches: PriceMatch[] = existsSync(PRICES) ? JSON.parse(readFileSync(PRICES, "utf8")) : [];
+  const matchBy = new Map(matches.map((m) => [`${m.fra_brand}/${m.fra_perfume}`, m]));
+  // Proper-cased brand and perfume names from the retail data, for matched perfumes.
+  const retail: { slug: string; brand: string; name: string }[] = existsSync(RETAIL) ? JSON.parse(readFileSync(RETAIL, "utf8")).items : [];
+  const retailBySlug = new Map(retail.map((r) => [r.slug, r]));
+  const names = new Map<string, { brand: string; name: string }>();
+  for (const m of matches as (PriceMatch & { sp_slug: string | null })[]) {
+    const r = m.sp_slug ? retailBySlug.get(m.sp_slug) : undefined;
+    if (r) names.set(`${m.fra_brand}/${m.fra_perfume}`, { brand: r.brand, name: r.name });
+  }
+  // fra_cleaned.csv is Latin-1 encoded.
+  const rows = readCsv("fra_cleaned.csv", "latin1").sort((a, b) => (Number(b["Rating Count"]) || 0) - (Number(a["Rating Count"]) || 0));
+  for (const rec of rows.slice(0, TOP_N)) {
+    const key = `${rec["Brand"]}/${rec["Perfume"]}`;
+    add(fraToRow(rec, matchBy.get(key), names), "dataset");
+  }
+}
+
+if (!hasOwn && !hasFra) {
+  for (const rec of readCsv("data/sample-perfumes.csv")) {
+    const row = normalizeRecord(rec);
+    add(row && { ...row, source: "sample" }, "sample");
+  }
+}
+
+const rows = [...bySlug.values()];
+writeFileSync("data/perfumes.json", JSON.stringify(rows));
+
+const eligible = rows.filter((r) => r.chest_eligible);
+const byRarity = Object.fromEntries(["common", "rare", "epic", "legendary"].map((r) => [r, eligible.filter((x) => x.rarity === r).length]));
+console.log(`Catalogue: ${rows.length} perfumes (own ${counts.own}, dataset ${counts.dataset}, sample ${counts.sample}; ${counts.duplicate} duplicates and ${counts.skipped} empty rows skipped).`);
+console.log(`Chest-eligible (real price): ${eligible.length}`, byRarity);
+const untagged = rows.filter((r) => r.family_tags.length === 0).length;
+if (untagged) console.warn(`${untagged} perfumes have no scent tags.`);
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -38,8 +95,12 @@ if (!url || !key) {
 } else {
   const db = createClient(url, key, { auth: { persistSession: false } });
   for (let i = 0; i < rows.length; i += 500) {
-    // elo is left out on update so re-seeding never resets battle history
-    const { error } = await db.from("perfumes").upsert(rows.slice(i, i + 500), { onConflict: "slug", ignoreDuplicates: false });
+    // elo is omitted for existing rows so re-seeding never resets battle results
+    const chunk = rows.slice(i, i + 500);
+    const { data: existing } = await db.from("perfumes").select("slug").in("slug", chunk.map((r) => r.slug));
+    const known = new Set((existing ?? []).map((r) => r.slug));
+    const payload = chunk.map(({ elo, ...rest }) => (known.has(rest.slug) ? rest : { ...rest, elo }));
+    const { error } = await db.from("perfumes").upsert(payload, { onConflict: "slug" });
     if (error) { console.error(error.message); process.exit(1); }
   }
   console.log(`Upserted ${rows.length} perfumes into Supabase.`);

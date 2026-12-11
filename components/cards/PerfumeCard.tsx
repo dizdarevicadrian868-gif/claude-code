@@ -1,11 +1,11 @@
 import { PerfumeVisual } from "@/components/bottle/PerfumeVisual";
 import { ScentIcon } from "@/components/ui/ScentIcon";
-import { RarityBadge, RARITY_META } from "@/components/ui/rarity";
+import { RarityBadge, rarityMeta } from "@/components/ui/rarity";
 import { ScentChip } from "@/components/ui/ScentIcon";
 import type { PerfumeRow } from "@/lib/perfumes/normalize";
 
 export function PerfumeCard({ perfume, size = "md" }: { perfume: PerfumeRow; size?: "sm" | "md" }) {
-  const m = RARITY_META[perfume.rarity];
+  const m = rarityMeta(perfume.rarity);
   const sm = size === "sm";
   return (
     <article

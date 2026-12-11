@@ -53,3 +53,25 @@ describe("finders", () => {
     expect(giftIdeas({ vibe: "fresh", maxPrice: 100, style: "feminine" }, all).map((x) => x.slug)).toEqual(["c"]);
   });
 });
+
+import { accordsToTags, rarityFromRealPrice, titleFromSlug } from "@/lib/perfumes/fra";
+
+describe("dataset import", () => {
+  it("uses the agreed price bands for rarity", () => {
+    expect(rarityFromRealPrice(59.99)).toBe("common");
+    expect(rarityFromRealPrice(60)).toBe("rare");
+    expect(rarityFromRealPrice(129)).toBe("rare");
+    expect(rarityFromRealPrice(130)).toBe("epic");
+    expect(rarityFromRealPrice(249)).toBe("epic");
+    expect(rarityFromRealPrice(250)).toBe("legendary");
+  });
+
+  it("turns dataset slugs into readable names", () => {
+    expect(titleFromSlug("l-homme-de-la-nuit")).toBe("L'Homme de la Nuit");
+    expect(titleFromSlug("acqua-di-gio")).toBe("Acqua di Gio");
+  });
+
+  it("maps accords to scent tags without duplicates", () => {
+    expect(accordsToTags(["warm spicy", "amber", "vanilla"])).toEqual(["spicy", "amber", "vanilla"]);
+  });
+});

@@ -80,7 +80,9 @@ export function parseGender(raw: string): "masculine" | "feminine" | "unisex" {
 }
 
 /** Starting Elo: higher for rarer, pricier perfumes so early duels have a sensible favorite. */
-export function seedElo(rarity: Rarity, price: number | null): number {
+export function seedElo(rarity: Rarity | null, price: number | null, popularity = 0): number {
+  // Unpriced perfumes start mid-table, nudged by how well known they are.
+  if (!rarity) return Math.round(1200 + Math.min(100, Math.log10(Math.max(popularity, 1)) * 25));
   const base = { common: 1150, rare: 1225, epic: 1300, legendary: 1375 }[rarity];
   const priceBonus = price ? Math.min(75, Math.log10(Math.max(price, 1)) * 25) : 0;
   return Math.round(base + priceBonus);
@@ -91,11 +93,19 @@ export function slugify(s: string): string {
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
+export type PerfumeSource = "own" | "dataset" | "sample";
+
 export type PerfumeRow = {
   slug: string;
   name: string;
   house: string;
-  rarity: Rarity;
+  /** Null when we have no reliable price: such perfumes can't drop from chests. */
+  rarity: Rarity | null;
+  /** True only when the rarity comes from a real price (own CSV or a matched retail price). */
+  chest_eligible: boolean;
+  /** How well known the perfume is (rating count in the dataset). Used for ordering, never for rarity. */
+  popularity: number;
+  source: PerfumeSource;
   price_usd: number | null;
   family_raw: string;
   family_tags: ScentTag[];
@@ -133,6 +143,9 @@ export function normalizeRecord(rec: Record<string, string>): PerfumeRow | null 
     price_usd: price,
     family_raw,
     family_tags: familyToTags(family_raw),
+    chest_eligible: true,
+    popularity: 0,
+    source: "own",
     gender: parseGender(col(rec, "Kjønn", "Kjonn")),
     dupe_info: col(rec, "Dupe") || null,
     price_basis,

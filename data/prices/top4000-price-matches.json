@@ -12747,10 +12747,10 @@
 "fra_brand": "jimmy-choo",
 "fra_perfume": "jimmy-choo-man-ice",
 "rating_count": "1738",
-"price_usd": null,
-"sp_slug": null,
-"sp_name": null,
-"match": ""
+"price_usd": 92.0,
+"sp_slug": "jimmy-choo-man-ice-edt",
+"sp_name": "Jimmy Choo Man Ice EDT",
+"match": "name"
 },
 {
 "fra_brand": "victoria-s-secret",
@@ -16878,10 +16878,10 @@
 "fra_brand": "bottega-veneta",
 "fra_perfume": "bottega-veneta-pour-homme",
 "rating_count": "1346",
-"price_usd": null,
-"sp_slug": null,
-"sp_name": null,
-"match": ""
+"price_usd": 130.0,
+"sp_slug": "bottega-veneta-pour-homme-edt",
+"sp_name": "Bottega Veneta Pour Homme EDT",
+"match": "name"
 },
 {
 "fra_brand": "sospiro-perfumes",
@@ -18903,10 +18903,10 @@
 "fra_brand": "roberto-cavalli",
 "fra_perfume": "roberto-cavalli-uomo",
 "rating_count": "1202",
-"price_usd": null,
-"sp_slug": null,
-"sp_name": null,
-"match": ""
+"price_usd": 88.0,
+"sp_slug": "roberto-cavalli-uomo-edt",
+"sp_name": "Roberto Cavalli Uomo EDT",
+"match": "name"
 },
 {
 "fra_brand": "aramis",
@@ -23412,10 +23412,10 @@
 "fra_brand": "jimmy-choo",
 "fra_perfume": "jimmy-choo-man-intense",
 "rating_count": "957",
-"price_usd": null,
-"sp_slug": null,
-"sp_name": null,
-"match": ""
+"price_usd": 98.0,
+"sp_slug": "jimmy-choo-man-intense-edt",
+"sp_name": "Jimmy Choo Man Intense EDT",
+"match": "name"
 },
 {
 "fra_brand": "lacoste-fragrances",
@@ -35274,10 +35274,10 @@
 "fra_brand": "jimmy-choo",
 "fra_perfume": "jimmy-choo-man-blue",
 "rating_count": "614",
-"price_usd": null,
-"sp_slug": null,
-"sp_name": null,
-"match": ""
+"price_usd": 92.0,
+"sp_slug": "jimmy-choo-man-blue-edt",
+"sp_name": "Jimmy Choo Man Blue EDT",
+"match": "name"
 },
 {
 "fra_brand": "avon",

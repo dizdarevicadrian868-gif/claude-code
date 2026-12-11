@@ -22,8 +22,11 @@ def split_conc(name):
 def clean_name(name, brand):
     n,conc=split_conc(name)
     b=base(brand)
-    for pre in {b, b.split(' ')[0]}:
-        if pre and n.startswith(pre+' ') and len(n)>len(pre)+2: n=n[len(pre)+1:]
+    # Strip a leading brand name: full brand first, otherwise its first word. Ordered, so runs are repeatable.
+    for pre in (b, b.split(' ')[0]):
+        if pre and n.startswith(pre+' ') and len(n)>len(pre)+2:
+            n=n[len(pre)+1:]
+            break
     return compact(n), conc
 
 sp=json.load(open(SP))['items']

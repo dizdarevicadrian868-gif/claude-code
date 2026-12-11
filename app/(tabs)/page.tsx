@@ -7,6 +7,7 @@ import { Bottle } from "@/components/bottle/Bottle";
 import { RarityBadge } from "@/components/ui/rarity";
 import { SectionTitle } from "@/components/ui/PageHeader";
 import { Wordmark } from "@/components/ui/Wordmark";
+import { ChestArt } from "@/components/chest/ChestArt";
 import { BATTLE } from "@/config/game";
 
 function dailyPair<T>(items: T[]): [T, T] | null {
@@ -39,6 +40,20 @@ export default async function HomePage() {
         </h1>
       </section>
 
+      <section>
+        <Link href="/battle" className="glass relative flex items-center gap-5 overflow-hidden rounded-3xl p-5 pr-6">
+          <ChestArt size={124} priority />
+          <div className="flex-1">
+            <p className="eyebrow">Free chests</p>
+            <p className="display mt-1 text-2xl">Open a chest</p>
+            <p className="mt-1 text-xs leading-relaxed text-mist">
+              Win {BATTLE.winsPerChest} battles to earn one. Up to {BATTLE.maxChestsPerDay} a day.
+            </p>
+          </div>
+          <span className="text-gold" aria-hidden>→</span>
+        </Link>
+      </section>
+
       {pair && (
         <section aria-labelledby="daily">
           <Link href="/battle" className="glass block rounded-3xl p-5 transition-transform duration-500 active:scale-[0.98]">
@@ -61,18 +76,6 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section>
-        <Link href="/battle" className="glass flex items-center gap-4 rounded-3xl p-5">
-          <ChestGlyph />
-          <div className="flex-1">
-            <p className="display text-xl">Open a chest</p>
-            <p className="mt-1 text-xs leading-relaxed text-mist">
-              Win {BATTLE.winsPerChest} battles to earn a free chest. Up to {BATTLE.maxChestsPerDay} a day.
-            </p>
-          </div>
-          <span className="text-gold" aria-hidden>→</span>
-        </Link>
-      </section>
 
       <section>
         <SectionTitle>Highest rated</SectionTitle>
@@ -85,21 +88,5 @@ export default async function HomePage() {
         </div>
       </section>
     </div>
-  );
-}
-
-function ChestGlyph() {
-  return (
-    <svg viewBox="0 0 48 48" width="52" height="52" aria-hidden className="shrink-0">
-      <defs>
-        <linearGradient id="chestg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#e9d7ae" />
-          <stop offset="1" stopColor="#7d6438" />
-        </linearGradient>
-      </defs>
-      <path d="M8 20c0-7 7-11 16-11s16 4 16 11z" fill="none" stroke="url(#chestg)" strokeWidth="1.4" />
-      <rect x="8" y="20" width="32" height="19" rx="2" fill="rgba(201,169,110,0.08)" stroke="url(#chestg)" strokeWidth="1.4" />
-      <rect x="21" y="17" width="6" height="8" rx="1" fill="url(#chestg)" />
-    </svg>
   );
 }

@@ -129,6 +129,20 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+
+      <section>
+        <Link href="/premium" className="glass flex items-center gap-4 rounded-2xl p-4">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-gold/40 text-gold">
+            <Crown size={20} />
+          </span>
+          <span className="flex-1">
+            <span className="eyebrow block">Premium</span>
+            <span className="mt-0.5 block text-sm text-ivory">Frames, themes, 9 showcase slots and stats</span>
+            <span className="block text-[11px] text-mist">Cosmetic only. Never affects battles, chests or rank.</span>
+          </span>
+          <span className="text-gold" aria-hidden>→</span>
+        </Link>
+      </section>
     </div>
   );
 }

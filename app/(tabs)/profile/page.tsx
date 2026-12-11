@@ -26,6 +26,9 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
         </PageHeader>
         {error === "link" && <p role="alert" className="mb-4 text-sm text-[#e08a7a]">That link expired. Request a new one.</p>}
         <SignInForm enabled={supabaseConfigured} />
+        <Link href="/premium" className="mt-8 block text-center text-[11px] uppercase tracking-[0.2em] text-gold">
+          About Premium →
+        </Link>
       </>
     );
   }

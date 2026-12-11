@@ -1,5 +1,7 @@
-import { Bottle } from "@/components/bottle/Bottle";
+import { PerfumeVisual } from "@/components/bottle/PerfumeVisual";
+import { ScentIcon } from "@/components/ui/ScentIcon";
 import { RarityBadge, RARITY_META } from "@/components/ui/rarity";
+import { ScentChip } from "@/components/ui/ScentIcon";
 import type { PerfumeRow } from "@/lib/perfumes/normalize";
 
 export function PerfumeCard({ perfume, size = "md" }: { perfume: PerfumeRow; size?: "sm" | "md" }) {
@@ -12,12 +14,23 @@ export function PerfumeCard({ perfume, size = "md" }: { perfume: PerfumeRow; siz
       }`}
       style={{ borderColor: `color-mix(in srgb, ${m.color} 40%, transparent)`, boxShadow: `0 0 0 0.5px ${m.glow} inset` }}
     >
-      <Bottle seed={perfume.slug} tags={perfume.family_tags} size={sm ? 64 : 96} />
+      <PerfumeVisual perfume={perfume} size={sm ? 64 : 96} />
       <RarityBadge rarity={perfume.rarity} className="mt-2" />
       <h3 className={`display mt-2 ${sm ? "text-lg" : "text-2xl"}`}>{perfume.name}</h3>
       <p className="mt-0.5 text-[11px] tracking-wide text-mist">{perfume.house}</p>
+      {sm && perfume.family_tags.length > 0 && (
+        <p className="mt-1.5 flex justify-center gap-1.5" aria-label={`Scent: ${perfume.family_tags.slice(0, 3).join(", ")}`}>
+          {perfume.family_tags.slice(0, 3).map((t) => (
+            <ScentIcon key={t} tag={t} size={13} />
+          ))}
+        </p>
+      )}
       {!sm && perfume.family_tags.length > 0 && (
-        <p className="mt-2 text-[11px] uppercase tracking-[0.2em] text-smoke">{perfume.family_tags.slice(0, 3).join(" · ")}</p>
+        <p className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1">
+          {perfume.family_tags.slice(0, 3).map((t) => (
+            <ScentChip key={t} tag={t} />
+          ))}
+        </p>
       )}
     </article>
   );

@@ -14,7 +14,10 @@
     "dupe_info": null,
     "price_basis": "Estimat fra butikkpris",
     "is_estimated": true,
-    "elo": 1441
+    "elo": 1441,
+    "image_url": null,
+    "image_credit": null,
+    "image_license": null
   },
   {
     "slug": "atelier-lune-ciel-marin",
@@ -31,7 +34,10 @@
     "dupe_info": "Ligner Côte Bleue",
     "price_basis": "Offisiell pris",
     "is_estimated": false,
-    "elo": 1276
+    "elo": 1276,
+    "image_url": null,
+    "image_credit": null,
+    "image_license": null
   },
   {
     "slug": "maison-fictive-cote-bleue",
@@ -48,7 +54,10 @@
     "dupe_info": "Rimelig alternativ til Ciel Marin",
     "price_basis": "Offisiell pris",
     "is_estimated": false,
-    "elo": 1189
+    "elo": 1189,
+    "image_url": null,
+    "image_credit": null,
+    "image_license": null
   },
   {
     "slug": "maison-fictive-rose-absolue",
@@ -65,7 +74,10 @@
     "dupe_info": null,
     "price_basis": "Offisiell pris",
     "is_estimated": false,
-    "elo": 1360
+    "elo": 1360,
+    "image_url": null,
+    "image_credit": null,
+    "image_license": null
   },
   {
     "slug": "studio-exemple-rose-douce",
@@ -82,7 +94,10 @@
     "dupe_info": "Rimelig alternativ til Rose Absolue",
     "price_basis": "Estimat",
     "is_estimated": true,
-    "elo": 1187
+    "elo": 1187,
+    "image_url": null,
+    "image_credit": null,
+    "image_license": null
   },
   {
     "slug": "house-placeholder-ember-road",
@@ -99,7 +114,10 @@
     "dupe_info": null,
     "price_basis": "Offisiell pris",
     "is_estimated": false,
-    "elo": 1357
+    "elo": 1357,
+    "image_url": null,
+    "image_credit": null,
+    "image_license": null
   },
   {
     "slug": "studio-exemple-copper-spice",
@@ -116,7 +134,10 @@
     "dupe_info": "Rimelig alternativ til Ember Road",
     "price_basis": "Estimat",
     "is_estimated": true,
-    "elo": 1191
+    "elo": 1191,
+    "image_url": null,
+    "image_credit": null,
+    "image_license": null
   },
   {
     "slug": "house-placeholder-vanilla-atlas",
@@ -134,7 +155,10 @@
     "dupe_info": null,
     "price_basis": "Offisiell pris",
     "is_estimated": false,
-    "elo": 1278
+    "elo": 1278,
+    "image_url": null,
+    "image_credit": null,
+    "image_license": null
   },
   {
     "slug": "maison-fictive-citron-clair",
@@ -151,7 +175,10 @@
     "dupe_info": null,
     "price_basis": "Offisiell pris",
     "is_estimated": false,
-    "elo": 1194
+    "elo": 1194,
+    "image_url": null,
+    "image_credit": null,
+    "image_license": null
   },
   {
     "slug": "atelier-lune-oud-royal",
@@ -169,7 +196,10 @@
     "dupe_info": null,
     "price_basis": "Estimat fra forhandler",
     "is_estimated": true,
-    "elo": 1443
+    "elo": 1443,
+    "image_url": null,
+    "image_credit": null,
+    "image_license": null
   },
   {
     "slug": "studio-exemple-jardin-vert",
@@ -186,7 +216,10 @@
     "dupe_info": null,
     "price_basis": "Offisiell pris",
     "is_estimated": false,
-    "elo": 1275
+    "elo": 1275,
+    "image_url": null,
+    "image_credit": null,
+    "image_license": null
   },
   {
     "slug": "house-placeholder-midnight-fig",
@@ -203,7 +236,10 @@
     "dupe_info": null,
     "price_basis": "Offisiell pris",
     "is_estimated": false,
-    "elo": 1279
+    "elo": 1279,
+    "image_url": null,
+    "image_credit": null,
+    "image_license": null
   },
   {
     "slug": "maison-fictive-iris-poudre",
@@ -220,7 +256,10 @@
     "dupe_info": null,
     "price_basis": "Estimat",
     "is_estimated": true,
-    "elo": 1360
+    "elo": 1360,
+    "image_url": null,
+    "image_credit": null,
+    "image_license": null
   },
   {
     "slug": "studio-exemple-sel-de-mer",
@@ -237,7 +276,10 @@
     "dupe_info": null,
     "price_basis": "Offisiell pris",
     "is_estimated": false,
-    "elo": 1191
+    "elo": 1191,
+    "image_url": null,
+    "image_credit": null,
+    "image_license": null
   },
   {
     "slug": "atelier-lune-tabac-ambre",
@@ -254,7 +296,10 @@
     "dupe_info": null,
     "price_basis": "Offisiell pris",
     "is_estimated": false,
-    "elo": 1361
+    "elo": 1361,
+    "image_url": null,
+    "image_credit": null,
+    "image_license": null
   },
   {
     "slug": "house-placeholder-lavande-nuit",
@@ -271,6 +316,9 @@
     "dupe_info": null,
     "price_basis": "Offisiell pris",
     "is_estimated": false,
-    "elo": 1194
+    "elo": 1194,
+    "image_url": null,
+    "image_credit": null,
+    "image_license": null
   }
 ]

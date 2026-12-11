@@ -104,6 +104,9 @@ export type PerfumeRow = {
   price_basis: string | null;
   is_estimated: boolean;
   elo: number;
+  image_url: string | null;
+  image_credit: string | null;
+  image_license: string | null;
 };
 
 /** Finds a CSV column even if the header text varies slightly. */
@@ -135,5 +138,19 @@ export function normalizeRecord(rec: Record<string, string>): PerfumeRow | null 
     price_basis,
     is_estimated: /^\s*estimat/i.test(price_basis ?? ""),
     elo: seedElo(rarity, price),
+    ...imageFields(rec),
   };
+}
+
+/**
+ * Optional image columns (Bilde / Image, Bildelisens / Image license, Bildekreditt / Image credit).
+ * An image without a recorded license is dropped: we only show images we are allowed to use.
+ */
+function imageFields(rec: Record<string, string>) {
+  const url = col(rec, "Bilde", "Image URL", "image_url", "Image").trim();
+  const license = col(rec, "Bildelisens", "Image license", "image_license").trim();
+  const credit = col(rec, "Bildekreditt", "Image credit", "image_credit").trim();
+  const okShape = /^(\/perfumes\/[a-z0-9-]+\.(webp|png|jpe?g)|https:\/\/.+)$/.test(url);
+  if (!url || !license || !okShape) return { image_url: null, image_credit: null, image_license: null };
+  return { image_url: url, image_credit: credit || null, image_license: license };
 }

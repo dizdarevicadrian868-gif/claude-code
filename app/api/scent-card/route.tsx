@@ -1,8 +1,9 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { AXIS_COLOR, AXIS_LABEL, archetype, decodeScores, topAxes } from "@/lib/quiz/families";
+import { AXIS_LABEL, archetype, decodeScores, topAxes } from "@/lib/quiz/families";
 import { flowerPetals } from "@/lib/quiz/flower";
+import { scentIconDataUri } from "@/lib/quiz/scentIconMarkup";
 
 export const runtime = "nodejs";
 
@@ -87,7 +88,8 @@ export async function GET(req: Request) {
                 fontSize: story ? 30 : 24,
               }}
             >
-              <div style={{ width: 14, height: 14, borderRadius: 999, background: AXIS_COLOR[a] }} />
+              {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+              <img src={scentIconDataUri(a)!} width={story ? 32 : 26} height={story ? 32 : 26} />
               <div style={{ display: "flex" }}>{`${AXIS_LABEL[a]} ${scores[a]}`}</div>
             </div>
           ))}

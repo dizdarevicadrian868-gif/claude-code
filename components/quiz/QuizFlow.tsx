@@ -8,6 +8,7 @@ import { saveQuizResult } from "@/app/(tabs)/quiz/actions";
 import { DnaFlower } from "./DnaFlower";
 import { ShareCard } from "./ShareCard";
 import { MiniPerfume } from "@/components/cards/MiniPerfume";
+import { ScentIcon } from "@/components/ui/ScentIcon";
 import type { SlimPerfume } from "@/lib/perfumes/slim";
 
 const STORE_KEY = "sc.quiz";
@@ -147,7 +148,10 @@ export function QuizFlow({ perfumes, signedIn, username }: { perfumes: SlimPerfu
       <ul className="mt-6 space-y-2.5 text-left" aria-label="Family scores">
         {top.map((a) => (
           <li key={a} className="flex items-center gap-3">
-            <span className="w-16 text-xs text-mist">{AXIS_LABEL[a]}</span>
+            <span className="flex w-20 items-center gap-1.5 text-xs text-mist">
+              <ScentIcon tag={a} size={14} />
+              {AXIS_LABEL[a]}
+            </span>
             <span className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/8">
               <motion.span
                 className="block h-full rounded-full"

@@ -1,5 +1,6 @@
-import { Bottle } from "@/components/bottle/Bottle";
+import { PerfumeVisual } from "@/components/bottle/PerfumeVisual";
 import { RarityBadge, RARITY_META } from "@/components/ui/rarity";
+import { ScentChip } from "@/components/ui/ScentIcon";
 import type { SlimPerfume } from "@/lib/perfumes/slim";
 
 export function formatPrice(p: Pick<SlimPerfume, "price_usd" | "is_estimated">) {
@@ -15,7 +16,7 @@ export function MiniPerfume({ perfume, note, index }: { perfume: SlimPerfume; no
       style={{ borderColor: `color-mix(in srgb, ${RARITY_META[perfume.rarity].color} 30%, transparent)` }}
     >
       {index != null && <span className="display w-5 text-center text-2xl text-gold">{index}</span>}
-      <Bottle seed={perfume.slug} tags={perfume.family_tags} size={44} />
+      <PerfumeVisual perfume={perfume} size={44} />
       <div className="min-w-0 flex-1">
         <p className="display truncate text-xl leading-tight">{perfume.name}</p>
         <p className="truncate text-[11px] text-mist">
@@ -24,6 +25,9 @@ export function MiniPerfume({ perfume, note, index }: { perfume: SlimPerfume; no
         </p>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
           <RarityBadge rarity={perfume.rarity} />
+          {perfume.family_tags.slice(0, 2).map((t) => (
+            <ScentChip key={t} tag={t} />
+          ))}
           {note && <span className="text-[11px] text-smoke">{note}</span>}
         </div>
       </div>

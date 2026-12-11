@@ -25,6 +25,16 @@ const TABS = [
     icon: <path d="m5 19 9-9m-6-5 11 11M19 19l-3-3m-8 3 3-3M5 5l2 2m10-2-3 3" />,
   },
   {
+    href: "/top",
+    label: "Top",
+    icon: (
+      <>
+        <path d="M4 17.5 5 8l4 3.5L12 5l3 6.5L19 8l1 9.5z" />
+        <path d="M4.5 20h15" />
+      </>
+    ),
+  },
+  {
     href: "/profile",
     label: "Profile",
     icon: (
@@ -52,7 +62,7 @@ export function TabBar() {
     >
       <div className="mx-auto max-w-md px-4">
         <div className="hairline" />
-        <ul className="grid h-[var(--tabbar-h)] grid-cols-4">
+        <ul className="grid h-[var(--tabbar-h)] grid-cols-5">
           {TABS.map((t) => {
             const active = isActive(pathname, t.href);
             return (
@@ -85,7 +95,7 @@ export function TabBar() {
                     {t.icon}
                   </svg>
                   <span
-                    className={`text-[10px] tracking-[0.16em] uppercase transition-colors duration-300 ${
+                    className={`text-[10px] tracking-[0.14em] uppercase transition-colors duration-300 ${
                       active ? "text-ivory" : "text-smoke"
                     }`}
                   >

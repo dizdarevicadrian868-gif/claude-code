@@ -41,7 +41,7 @@ export default async function HomePage() {
       </section>
 
       <section>
-        <Link href="/battle" className="glass relative flex items-center gap-5 overflow-hidden rounded-3xl p-5 pr-6">
+        <Link href="/chests" className="glass relative flex items-center gap-5 overflow-hidden rounded-3xl p-5 pr-6">
           <ChestArt size={124} priority />
           <div className="flex-1">
             <p className="eyebrow">Free chests</p>

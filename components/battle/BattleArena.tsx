@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { PerfumeVisual } from "@/components/bottle/PerfumeVisual";
@@ -224,7 +225,10 @@ function ResultPanel({ result, onNext }: { result: Done; onNext: () => void }) {
           <div>
             <p className="eyebrow">Chest earned</p>
             <p className="mt-0.5 text-sm text-ivory">
-              You have {result.stats.chests_available} to open. Opening arrives with the next update.
+              You have {result.stats.chests_available} to open.{" "}
+              <Link href="/chests" className="text-gold underline underline-offset-4">
+                Open now
+              </Link>
             </p>
           </div>
         </motion.div>
@@ -274,7 +278,14 @@ function Hud({ stats }: { stats: Stats }) {
           ))}
         </div>
         <p className="mt-1 text-[10px] text-mist">
-          {stats.chests_available} chest{stats.chests_available === 1 ? "" : "s"} · {stats.chests_today}/{BATTLE.maxChestsPerDay} today
+          {stats.chests_available > 0 ? (
+            <Link href="/chests" className="text-gold underline underline-offset-2">
+              {stats.chests_available} to open
+            </Link>
+          ) : (
+            "0 chests"
+          )}{" "}
+          · {stats.chests_today}/{BATTLE.maxChestsPerDay} today
         </p>
       </div>
     </div>

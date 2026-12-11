@@ -10,4 +10,5 @@ export type Profile = {
   theme: string | null;
   frame: string | null;
   badge: string | null;
+  chests_available?: number;
 };

@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getSessionUser, supabaseAdmin } from "@/lib/supabase/server";
 import { validateUsername } from "@/lib/game/username";
+import { SHOWCASE_SLOTS } from "@/config/game";
 
 export type FormState = { error?: string; ok?: boolean };
 
@@ -52,4 +53,19 @@ export async function deleteAccount(_: FormState, form: FormData): Promise<FormS
   if (error) return { error: "Could not delete the account. Try again later." };
   await db.auth.signOut();
   redirect("/?deleted=1");
+}
+
+/** Pins or unpins a perfume in the showcase. The database checks ownership and the slot limit. */
+export async function toggleShowcase(perfumeId: number): Promise<FormState> {
+  const { db, user } = await getSessionUser();
+  if (!db || !user) return { error: "Please sign in again." };
+  if (!Number.isSafeInteger(perfumeId)) return { error: "Invalid perfume." };
+  const { data } = await db.from("profiles").select("showcase").eq("id", user.id).single<{ showcase: number[] }>();
+  const current = (data?.showcase ?? []).map(Number);
+  const next = current.includes(perfumeId) ? current.filter((x) => x !== perfumeId) : [...current, perfumeId];
+  if (next.length > SHOWCASE_SLOTS.free) return { error: `Your showcase holds ${SHOWCASE_SLOTS.free} perfumes. Unpin one first.` };
+  const { error } = await db.from("profiles").update({ showcase: next }).eq("id", user.id);
+  if (error) return { error: error.message };
+  revalidatePath("/profile");
+  return { ok: true };
 }

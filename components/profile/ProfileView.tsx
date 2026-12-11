@@ -2,8 +2,23 @@ import { rankFor, rankProgress, winRate } from "@/lib/game/ranks";
 import { SHOWCASE_SLOTS } from "@/config/game";
 import { Crown } from "@/components/ui/Wordmark";
 import type { Profile } from "@/lib/game/types";
+import type { CollectionItem } from "@/lib/game/collection";
+import { CollectionGrid, CollectionTile } from "@/components/collection/CollectionGrid";
+import Link from "next/link";
 
-export function ProfileView({ profile, own }: { profile: Profile; own?: boolean }) {
+export function ProfileView({
+  profile,
+  own,
+  collection = [],
+  poolSize = 0,
+}: {
+  profile: Profile;
+  own?: boolean;
+  collection?: CollectionItem[];
+  poolSize?: number;
+}) {
+  const showcaseIds = (profile.showcase ?? []).map(Number);
+  const pinned = showcaseIds.map((id) => collection.find((c) => c.id === id)).filter((x): x is CollectionItem => !!x);
   const rank = rankFor(profile.rank_points);
   const progress = rankProgress(profile.rank_points);
   const rate = Math.round(winRate(profile.wins, profile.battles) * 100);
@@ -45,7 +60,7 @@ export function ProfileView({ profile, own }: { profile: Profile; own?: boolean 
         {[
           ["Win rate", `${rate}%`],
           ["Wins", profile.wins],
-          ["Battles", profile.battles],
+          ["XP", profile.xp],
         ].map(([k, v]) => (
           <div key={k as string}>
             <dt className="text-[10px] uppercase tracking-[0.2em] text-smoke">{k}</dt>
@@ -54,22 +69,47 @@ export function ProfileView({ profile, own }: { profile: Profile; own?: boolean 
         ))}
       </dl>
 
-      <section>
-        <h2 className="display mb-4 text-2xl">Showcase</h2>
+      <section aria-labelledby="showcase">
+        <h2 id="showcase" className="display mb-4 text-2xl">Showcase</h2>
         <div className="grid grid-cols-3 gap-3">
-          {Array.from({ length: slots }).map((_, i) => (
-            <div key={i} className="grid aspect-[3/4] place-items-center rounded-2xl border border-dashed border-gold/20 text-[10px] uppercase tracking-[0.2em] text-smoke">
-              Empty
-            </div>
-          ))}
+          {Array.from({ length: slots }).map((_, i) =>
+            pinned[i] ? (
+              <CollectionTile key={pinned[i].id} item={pinned[i]} />
+            ) : (
+              <div
+                key={i}
+                className="grid aspect-[3/4] place-items-center rounded-2xl border border-dashed border-gold/20 px-2 text-center text-[10px] uppercase tracking-[0.2em] text-smoke"
+              >
+                {own && collection.length ? "Pin below" : "Empty"}
+              </div>
+            ),
+          )}
         </div>
       </section>
 
-      <section>
-        <h2 className="display mb-4 text-2xl">Collection</h2>
-        <p className="glass rounded-2xl p-5 text-sm text-mist">
-          {own ? "Win battles to earn chests. Perfumes you unlock appear here." : "No perfumes collected yet."}
-        </p>
+      <section id="collection" aria-labelledby="collection-title" className="scroll-mt-6">
+        <div className="mb-4 flex items-baseline justify-between">
+          <h2 id="collection-title" className="display text-2xl">Collection</h2>
+          {poolSize > 0 && (
+            <span className="text-[11px] text-mist">
+              {collection.length} of {poolSize}
+            </span>
+          )}
+        </div>
+        {collection.length ? (
+          <CollectionGrid items={collection} showcase={showcaseIds} editable={!!own} />
+        ) : (
+          <p className="glass rounded-2xl p-5 text-sm text-mist">
+            {own ? (
+              <>
+                Win battles to earn chests. Perfumes you unlock appear here.{" "}
+                <Link href="/battle" className="text-gold underline-offset-4 hover:underline">Go to battle</Link>
+              </>
+            ) : (
+              "No perfumes collected yet."
+            )}
+          </p>
+        )}
       </section>
     </div>
   );

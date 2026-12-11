@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SignInForm } from "@/components/profile/SignInForm";
 import { UsernameForm } from "@/components/profile/UsernameForm";
@@ -6,6 +7,7 @@ import { Settings } from "@/components/profile/Settings";
 import { getSessionUser } from "@/lib/supabase/server";
 import { supabaseConfigured } from "@/lib/supabase/config";
 import type { Profile } from "@/lib/game/types";
+import { chestPoolSize, getCollection } from "@/lib/game/collection";
 
 export const metadata = { title: "Profile" };
 export const dynamic = "force-dynamic";
@@ -38,7 +40,15 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="space-y-12">
-      <ProfileView profile={profile} own />
+      {(profile.chests_available ?? 0) > 0 && (
+        <Link href="/chests" className="glass flex items-center justify-between rounded-2xl px-5 py-4">
+          <span className="text-sm">
+            You have <span className="text-gold">{profile.chests_available}</span> chest{profile.chests_available === 1 ? "" : "s"} to open
+          </span>
+          <span className="text-gold" aria-hidden>→</span>
+        </Link>
+      )}
+      <ProfileView profile={profile} own collection={await getCollection(db, user.id)} poolSize={await chestPoolSize()} />
       <Settings profile={profile} />
     </div>
   );

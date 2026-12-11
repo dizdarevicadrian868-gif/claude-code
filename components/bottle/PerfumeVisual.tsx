@@ -1,8 +1,10 @@
 import { Bottle } from "./Bottle";
+import { bottleFor } from "@/lib/bottles/catalog";
 
 type VisualPerfume = {
   slug: string;
   name: string;
+  house?: string;
   family_tags: string[];
   image_url?: string | null;
   image_credit?: string | null;
@@ -15,7 +17,17 @@ type VisualPerfume = {
  * full attribution is on /credits.
  */
 export function PerfumeVisual({ perfume, size }: { perfume: VisualPerfume; size: number }) {
-  if (!perfume.image_url) return <Bottle seed={perfume.slug} tags={perfume.family_tags} size={size} />;
+  if (!perfume.image_url) {
+    const spec = perfume.house ? bottleFor({ house: perfume.house, name: perfume.name }) : null;
+    return (
+      <Bottle
+        spec={spec}
+        tags={perfume.family_tags}
+        size={size}
+        label={spec ? `Illustration of the ${perfume.name} bottle` : "Perfume bottle illustration"}
+      />
+    );
+  }
   const credit = [perfume.image_credit, perfume.image_license?.replace(/\s*\(.*\)$/, "")].filter(Boolean).join(", ");
   return (
     <span

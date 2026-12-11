@@ -3,7 +3,7 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { getPerfumes } from "@/lib/perfumes/catalog";
 import { PerfumeCard } from "@/components/cards/PerfumeCard";
-import { Bottle } from "@/components/bottle/Bottle";
+import { PerfumeVisual } from "@/components/bottle/PerfumeVisual";
 import { RarityBadge } from "@/components/ui/rarity";
 import { SectionTitle } from "@/components/ui/PageHeader";
 import { Wordmark } from "@/components/ui/Wordmark";
@@ -98,7 +98,7 @@ export default async function HomePage() {
             <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
               {pair.map((p, i) => (
                 <div key={p.slug} className={`flex flex-col items-center text-center ${i === 1 ? "order-3" : ""}`}>
-                  <Bottle seed={p.slug} tags={p.family_tags} size={64} />
+                  <PerfumeVisual perfume={p} size={64} />
                   <p className="display mt-2 text-lg leading-tight">{p.name}</p>
                   <p className="text-[11px] text-mist">{p.house}</p>
                   <RarityBadge rarity={p.rarity} className="mt-2" />

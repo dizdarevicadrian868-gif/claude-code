@@ -105,3 +105,26 @@ export function decodeScores(raw: string | null | undefined): Scores | null {
   if (parts.length !== AXES.length || parts.some((n) => !Number.isFinite(n) || n < 0 || n > 100)) return null;
   return Object.fromEntries(AXES.map((a, i) => [a, Math.round(parts[i])])) as Scores;
 }
+
+const ACCENT: Record<Axis, string> = {
+  fresh: "lifted by fresh air",
+  citrus: "brightened by citrus",
+  aquatic: "cooled by sea breeze",
+  green: "cut with green leaves",
+  floral: "softened by florals",
+  fruity: "kissed by ripe fruit",
+  sweet: "rounded with sweetness",
+  woody: "grounded by woods",
+  spicy: "sparked with spice",
+  amber: "warmed by amber",
+};
+
+/** One-line description of a profile, e.g. "Sweet and woody at full strength, warmed by amber." */
+export function tagline(s: Scores): string {
+  const [a, b, c] = topAxes(s, 3);
+  if (!a) return "A light, open profile.";
+  const lead = b ? `${AXIS_LABEL[a]} and ${AXIS_LABEL[b].toLowerCase()}` : AXIS_LABEL[a];
+  const second = b ? s[b] : s[a];
+  const strength = second >= 90 ? "at full strength" : second >= 60 ? "in balance" : "with a soft touch";
+  return c ? `${lead} ${strength}, ${ACCENT[c]}.` : `${lead} ${strength}.`;
+}

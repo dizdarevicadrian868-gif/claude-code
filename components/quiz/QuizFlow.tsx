@@ -3,12 +3,11 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { QUESTIONS, scoreAnswers } from "@/lib/quiz/questions";
-import { AXIS_COLOR, AXIS_LABEL, archetype, decodeScores, encodeScores, topAxes, type Scores } from "@/lib/quiz/families";
+import { decodeScores, encodeScores, type Scores } from "@/lib/quiz/families";
 import { getMatches, saveQuizResult, type Match } from "@/app/(tabs)/quiz/actions";
 import { DnaFlower } from "./DnaFlower";
+import { DnaResult } from "./DnaResult";
 import { ShareCard } from "./ShareCard";
-import { MiniPerfume } from "@/components/cards/MiniPerfume";
-import { ScentIcon } from "@/components/ui/ScentIcon";
 
 const STORE_KEY = "sc.quiz";
 type Stored = { answers: number[]; done?: string };
@@ -143,45 +142,10 @@ export function QuizFlow({ signedIn, username }: { signedIn: boolean; username?:
   }
 
   if (!result) return null;
-  const top = topAxes(result, 5);
   return (
-    <section className="pt-8 text-center">
-      <p className="eyebrow">Your scent DNA</p>
-      <h1 className="display mt-3 text-[2.4rem] italic text-gold-grad">{archetype(result)}</h1>
-      <div className="mx-auto mt-6 flex justify-center">
-        <DnaFlower scores={result} size={260} />
-      </div>
-      <ul className="mt-6 space-y-2.5 text-left" aria-label="Family scores">
-        {top.map((a) => (
-          <li key={a} className="flex items-center gap-3">
-            <span className="flex w-20 items-center gap-1.5 text-xs text-mist">
-              <ScentIcon tag={a} size={14} />
-              {AXIS_LABEL[a]}
-            </span>
-            <span className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/8">
-              <motion.span
-                className="block h-full rounded-full"
-                style={{ background: AXIS_COLOR[a] }}
-                initial={{ width: 0 }}
-                animate={{ width: `${result[a]}%` }}
-                transition={{ duration: 1, delay: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              />
-            </span>
-            <span className="w-8 text-right text-xs tabular-nums text-mist">{result[a]}</span>
-          </li>
-        ))}
-      </ul>
-
-      <h2 className="display mt-12 text-left text-2xl">Your top matches</h2>
-      <div className="mt-4 space-y-3 text-left">
-        {matches === null
-          ? [0, 1, 2].map((i) => <div key={i} className="glass h-[86px] animate-pulse rounded-2xl" aria-hidden />)
-          : matches.map((p, i) => (
-              <MiniPerfume key={p.slug} perfume={p} index={i + 1} note={`${Math.round(p.score * 100)}% match`} />
-            ))}
-        {matches?.length === 0 && <p className="text-sm text-mist">Couldn&apos;t load matches. Try again later.</p>}
-      </div>
-
+    <>
+      <DnaResult result={result} matches={matches} onRetake={restart} />
+      <div className="text-center">
       <ShareCard encoded={encodeScores(result)} username={username} />
 
       <p className="mt-6 text-xs text-mist">
@@ -198,6 +162,7 @@ export function QuizFlow({ signedIn, username }: { signedIn: boolean; username?:
       <button onClick={restart} className="mt-6 w-full rounded-full border border-gold/40 py-3 text-sm text-gold">
         Retake the quiz
       </button>
-    </section>
+      </div>
+    </>
   );
 }

@@ -6,11 +6,10 @@ import { PerfumeCard } from "@/components/cards/PerfumeCard";
 import { PerfumeVisual } from "@/components/bottle/PerfumeVisual";
 import { RarityBadge } from "@/components/ui/rarity";
 import { SectionTitle } from "@/components/ui/PageHeader";
-import { Wordmark } from "@/components/ui/Wordmark";
-import { ChestArt } from "@/components/chest/ChestArt";
+import { Bottle } from "@/components/bottle/Bottle";
+import { ARCHETYPES } from "@/lib/bottles/archetypes";
 import { BATTLE } from "@/config/game";
 import { getSessionUser } from "@/lib/supabase/server";
-import { rankFor, rankProgress } from "@/lib/game/ranks";
 import { Crown } from "@/components/ui/Wordmark";
 
 function dailyPair<T>(items: T[]): [T, T] | null {
@@ -25,8 +24,7 @@ type Me = {
   username: string;
   rank_points: number;
   chests_available: number;
-  current_duel: number | null;
-  battles: number;
+  chest_wins: number;
 };
 
 /** What a signed-in player should pick up next, most useful first. */
@@ -34,7 +32,7 @@ async function loadContinue() {
   const { db, user } = await getSessionUser();
   if (!db || !user) return null;
   const [{ data: me }, { data: quiz }] = await Promise.all([
-    db.from("profiles").select("username, rank_points, chests_available, current_duel, battles").eq("id", user.id).maybeSingle<Me>(),
+    db.from("profiles").select("username, rank_points, chests_available, chest_wins").eq("id", user.id).maybeSingle<Me>(),
     db.from("quiz_results").select("top_slugs").eq("user_id", user.id).maybeSingle<{ top_slugs: string[] }>(),
   ]);
   return { me, quizTop: quiz?.top_slugs?.[0] ?? null, signedIn: true };
@@ -47,69 +45,111 @@ export default async function HomePage() {
   const pair = dailyPair(perfumes);
   const featured = [...perfumes].sort((x, y) => y.elo - x.elo).slice(0, 8);
 
+  const wins = Math.min(me?.chest_wins ?? 0, BATTLE.winsPerChest);
+  const waiting = me?.chests_available ?? 0;
+
   return (
     <div className="space-y-12">
-      <header className="flex items-center justify-between pt-2">
-        <Wordmark />
-        <div className="flex items-center gap-4">
-          <Link href="/search" aria-label="Search" className="text-mist hover:text-ivory">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
-              <circle cx="11" cy="11" r="6" />
-              <path d="m20 20-4.5-4.5" strokeLinecap="round" />
-            </svg>
-          </Link>
-          <Link href="/profile" className="text-[11px] uppercase tracking-[0.2em] text-mist hover:text-ivory">
-            {me ? me.username : cont ? "Profile" : "Sign in"}
-          </Link>
-        </div>
-      </header>
-
-      <section>
-        <p className="eyebrow">Today</p>
-        <h1 className="display mt-3 text-[2.75rem]">
-          Find the scent <br />
-          <span className="italic text-gold-grad">that wears the crown.</span>
-        </h1>
-      </section>
-
-      {me && <ContinueSection me={me} quizMatch={quizMatch ? { slug: quizMatch.slug, name: quizMatch.name } : null} />}
-
-      <section>
-        <Link href="/chests" className="glass relative flex items-center gap-5 overflow-hidden rounded-3xl p-5 pr-6">
-          <ChestArt size={124} priority />
-          <div className="flex-1">
-            <p className="eyebrow">Free chests</p>
-            <p className="display mt-1 text-2xl">Open a chest</p>
-            <p className="mt-1 text-xs leading-relaxed text-mist">
-              Win {BATTLE.winsPerChest} battles to earn one. Up to {BATTLE.maxChestsPerDay} a day.
-            </p>
+      <div className="relative -mx-5 -mt-4 px-5 pt-4">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[460px]"
+          style={{ background: "radial-gradient(120% 70% at 30% 0%, rgba(201,169,110,0.32), rgba(11,11,14,0) 72%)" }}
+        />
+        <header className="flex items-center justify-between pt-2">
+          <span className="flex items-center gap-2 text-gold">
+            <Crown size={20} />
+            <span className="display text-2xl italic text-ivory">
+              Scent <span className="text-gold-grad">Crown</span>
+            </span>
+          </span>
+          <div className="flex items-center gap-5">
+            <Link href="/search" aria-label="Search" className="text-gold hover:text-gold-soft">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+                <circle cx="11" cy="11" r="6" />
+                <path d="m20 20-4.5-4.5" strokeLinecap="round" />
+              </svg>
+            </Link>
+            <Link href="/profile" className="max-w-[9rem] truncate text-[11px] font-semibold uppercase tracking-[0.22em] text-ivory">
+              {me ? me.username : cont ? "Profile" : "Sign in"}
+            </Link>
           </div>
-          <span className="text-gold" aria-hidden>→</span>
-        </Link>
-      </section>
+        </header>
+
+        <section className="pt-6">
+          <p className="eyebrow">Today</p>
+          <h1 className="display mt-2 text-[2.6rem] leading-[1.05] italic">
+            Find the scent <br />
+            <span className="text-gold-grad">that wears the crown.</span>
+          </h1>
+
+          <div className="relative mt-4 flex items-end justify-center gap-1" aria-hidden>
+            <span
+              className="absolute inset-x-6 bottom-0 h-24 rounded-[50%]"
+              style={{ background: "radial-gradient(50% 50% at 50% 70%, rgba(201,169,110,0.22), transparent)" }}
+            />
+            <Bottle spec={ARCHETYPES.gem} tags={["floral"]} size={92} />
+            <Bottle spec={{ ...ARCHETYPES.drop, w: 58, h: 78, cap: "sphere", capW: 20, neck: 6 }} tags={["aquatic"]} size={128} />
+            <Bottle spec={ARCHETYPES.monolith} tags={["amber"]} size={92} />
+          </div>
+
+          <Link
+            href="/quiz"
+            className="mt-4 flex items-center justify-center gap-3 rounded-2xl py-4 text-sm font-semibold uppercase tracking-[0.24em] text-ink shadow-[0_12px_40px_-12px_rgba(201,169,110,0.7)]"
+            style={{ background: "linear-gradient(100deg, #ecd9a8, #c9a96e 55%, #a8874f)" }}
+          >
+            {quizMatch ? "See my scent DNA" : "Find my scent"} <span aria-hidden>→</span>
+          </Link>
+          <p className="mt-2.5 text-center text-xs text-mist">{quizMatch ? `Your top match: ${quizMatch.name}` : "Takes about a minute"}</p>
+        </section>
+      </div>
 
       {pair && (
-        <section aria-labelledby="daily">
+        <section aria-labelledby="daily" className="!mt-8 space-y-3">
           <Link href="/battle" className="glass block rounded-3xl p-5 transition-transform duration-500 active:scale-[0.98]">
             <div className="flex items-center justify-between">
               <p id="daily" className="eyebrow">Daily battle</p>
-              <span className="text-[11px] text-mist">Vote →</span>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">Vote →</span>
             </div>
-            <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-              {pair.map((p, i) => (
-                <div key={p.slug} className={`flex flex-col items-center text-center ${i === 1 ? "order-3" : ""}`}>
+            <div className="relative mt-4 grid grid-cols-2 gap-6">
+              <span aria-hidden className="absolute inset-y-0 left-1/2 w-px bg-gradient-to-b from-transparent via-gold/40 to-transparent" />
+              <span className="display absolute left-1/2 top-[30%] grid h-10 w-10 -translate-x-1/2 place-items-center rounded-full border border-gold/60 bg-ink text-base italic text-gold">
+                vs
+              </span>
+              {pair.map((p) => (
+                <div key={p.slug} className="flex min-w-0 flex-col items-center text-center">
                   <PerfumeVisual perfume={p} size={64} />
-                  <p className="display mt-2 text-lg leading-tight">{p.name}</p>
-                  <p className="text-[11px] text-mist">{p.house}</p>
-                  <RarityBadge rarity={p.rarity} className="mt-2" />
+                  <p className="display mt-2 line-clamp-2 text-xl italic leading-tight">{p.name}</p>
+                  <p className="mt-0.5 truncate text-[10px] uppercase tracking-[0.22em] text-mist">{p.house}</p>
+                  {p.rarity ? (
+                    <RarityBadge rarity={p.rarity} className="mt-2" />
+                  ) : (
+                    <p className="mt-2.5 text-[10px] uppercase tracking-[0.22em] text-smoke">{p.family_tags[0] ?? ""}</p>
+                  )}
                 </div>
               ))}
-              <span className="display order-2 text-2xl italic text-gold">vs</span>
             </div>
+          </Link>
+
+          <Link href="/chests" className="glass flex items-center gap-4 rounded-2xl px-5 py-4">
+            <ChestIcon />
+            <span className="min-w-0 flex-1">
+              <span className="display block text-xl italic leading-tight">
+                {waiting > 0 ? `${waiting} chest${waiting === 1 ? "" : "s"} to open` : "Free chests"}
+              </span>
+              <span className="block text-xs text-mist">
+                Win {BATTLE.winsPerChest} battles to earn one
+              </span>
+            </span>
+            <span className="flex gap-1.5" role="img" aria-label={`${wins} of ${BATTLE.winsPerChest} wins toward the next chest`}>
+              {Array.from({ length: BATTLE.winsPerChest }, (_, i) => (
+                <span key={i} className={`h-2 w-2 rounded-full ${i < wins ? "bg-gold" : "border border-gold/50"}`} />
+              ))}
+            </span>
+            <span className="text-gold" aria-hidden>→</span>
           </Link>
         </section>
       )}
-
 
       <section>
         <SectionTitle
@@ -147,57 +187,13 @@ export default async function HomePage() {
   );
 }
 
-function ContinueSection({ me, quizMatch }: { me: Me; quizMatch: { slug: string; name: string } | null }) {
-  const rank = rankFor(me.rank_points);
-  const progress = rankProgress(me.rank_points);
-  const items: { href: string; eyebrow: string; title: string; note: string }[] = [];
-  if (me.chests_available > 0)
-    items.push({
-      href: "/chests",
-      eyebrow: "Waiting for you",
-      title: `Open ${me.chests_available} chest${me.chests_available === 1 ? "" : "s"}`,
-      note: "Free, earned in battle",
-    });
-  if (me.current_duel)
-    items.push({ href: "/battle", eyebrow: "Unfinished", title: "Finish your battle", note: "Your vote is still open" });
-  else items.push({ href: "/battle", eyebrow: "Arena", title: me.battles ? "Next battle" : "Your first battle", note: "Read the crowd, earn chests" });
-  items.push(
-    quizMatch
-      ? { href: `/p/${quizMatch.slug}`, eyebrow: "Your top match", title: quizMatch.name, note: "From your scent DNA" }
-      : { href: "/quiz", eyebrow: "Scent DNA", title: "Take the quiz", note: "2 minutes to your profile" },
-  );
-
+function ChestIcon() {
   return (
-    <section aria-labelledby="continue">
-      <div className="mb-3 flex items-baseline justify-between">
-        <h2 id="continue" className="eyebrow">Continue</h2>
-        <span className="flex items-center gap-1 text-[10px] uppercase tracking-[0.18em] text-gold">
-          <Crown size={10} /> {rank.name}
-        </span>
-      </div>
-      {progress && (
-        <div
-          className="mb-4 h-[3px] overflow-hidden rounded-full bg-white/8"
-          role="progressbar"
-          aria-label={`${progress.remaining} points to ${progress.next.name}`}
-          aria-valuenow={Math.round(progress.ratio * 100)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <div className="h-full rounded-full bg-gradient-to-r from-gold-deep to-gold-soft" style={{ width: `${progress.ratio * 100}%` }} />
-        </div>
-      )}
-      <ul className="no-scrollbar -mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-1">
-        {items.map((it) => (
-          <li key={it.title} className="snap-start">
-            <Link href={it.href} className="glass flex h-full w-44 flex-col rounded-2xl p-4">
-              <span className="text-[10px] uppercase tracking-[0.2em] text-gold">{it.eyebrow}</span>
-              <span className="display mt-1.5 text-xl leading-tight">{it.title}</span>
-              <span className="mt-auto pt-2 text-[11px] text-mist">{it.note}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="var(--color-gold)" strokeWidth="1.3" strokeLinejoin="round" aria-hidden>
+      <path d="M4 14V11a5 5 0 0 1 5-5h14a5 5 0 0 1 5 5v3" />
+      <rect x="4" y="14" width="24" height="12" rx="1.5" />
+      <path d="M4 14h24M11 6v8M21 6v8" />
+      <rect x="13.5" y="12" width="5" height="6" rx="1" />
+    </svg>
   );
 }

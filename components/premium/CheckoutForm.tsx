@@ -3,7 +3,17 @@ import { useActionState, useState } from "react";
 import { startCheckout } from "@/app/(tabs)/premium/actions";
 import type { PriceLabels } from "@/lib/premium/prices";
 
-export function CheckoutForm({ prices, enabled }: { prices: PriceLabels; enabled: boolean }) {
+export function CheckoutForm({
+  prices,
+  enabled,
+  giftAvailable,
+  finePrint,
+}: {
+  prices: PriceLabels;
+  enabled: boolean;
+  giftAvailable: boolean;
+  finePrint: string;
+}) {
   const [state, action, pending] = useActionState(startCheckout, {});
   const [plan, setPlan] = useState<"monthly" | "yearly">("yearly");
   const [consent, setConsent] = useState<"" | "adult" | "parental">("");
@@ -70,8 +80,9 @@ export function CheckoutForm({ prices, enabled }: { prices: PriceLabels; enabled
         disabled={!enabled || !consent || pending}
         className="w-full rounded-full bg-gradient-to-r from-gold-deep via-gold to-gold-soft py-3.5 text-sm font-medium tracking-wide text-ink disabled:opacity-40"
       >
-        {pending ? "Opening secure checkout…" : "Continue to secure checkout"}
+        {pending ? "Opening secure checkout…" : giftAvailable ? "Go Premium + get your Legendary" : "Continue to secure checkout"}
       </button>
+      <p className="-mt-3 text-center text-[11px] leading-relaxed text-smoke">{finePrint}</p>
       <p className="text-center text-[11px] leading-relaxed text-smoke">
         Payment is handled by Stripe. Cancel anytime from this page. Renews automatically until cancelled.
       </p>

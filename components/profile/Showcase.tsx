@@ -3,6 +3,9 @@ import { PerfumeVisual } from "@/components/bottle/PerfumeVisual";
 import { bodyPath } from "@/components/bottle/Bottle";
 import { ARCHETYPES } from "@/lib/bottles/archetypes";
 import { RarityBadge } from "@/components/ui/rarity";
+import { PremiumPopup } from "@/components/premium/PremiumPopup";
+import { GiftCard, GIFT_FINE_PRINT } from "@/components/premium/GiftCard";
+import type { PremiumOffer } from "@/config/premium";
 import type { CollectionItem } from "@/lib/game/collection";
 import type { BottleSpec } from "@/lib/bottles/spec";
 
@@ -68,6 +71,9 @@ function Row({ items, offset, own }: { items: (CollectionItem | null)[]; offset:
   );
 }
 
+const UNLOCK =
+  "mt-4 rounded-full bg-gold px-7 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ink shadow-[0_8px_30px_-8px_rgba(201,169,110,0.7)]";
+
 /** The showcase shelf. Locked slots are shown to the owner only, as a Premium cosmetic. */
 export function Showcase({
   pinned,
@@ -75,12 +81,14 @@ export function Showcase({
   maxSlots,
   own,
   premium,
+  offer = null,
 }: {
   pinned: CollectionItem[];
   slots: number;
   maxSlots: number;
   own: boolean;
   premium: boolean;
+  offer?: PremiumOffer | null;
 }) {
   const filled: (CollectionItem | null)[] = Array.from({ length: slots }, (_, i) => pinned[i] ?? null);
   const rows: (CollectionItem | null)[][] = [];
@@ -124,12 +132,15 @@ export function Showcase({
               </svg>
             </span>
             <p className="display mt-3 text-2xl italic">{locked} more slots</p>
-            <Link
-              href="/premium"
-              className="mt-4 rounded-full bg-gold px-7 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ink shadow-[0_8px_30px_-8px_rgba(201,169,110,0.7)]"
-            >
-              Unlock with Premium
-            </Link>
+            {offer ? (
+              <PremiumPopup offer={offer} giftCard={<GiftCard compact />} finePrint={GIFT_FINE_PRINT} className={UNLOCK}>
+                Unlock with Premium
+              </PremiumPopup>
+            ) : (
+              <Link href="/premium" className={UNLOCK}>
+                Unlock with Premium
+              </Link>
+            )}
           </div>
         </div>
       )}

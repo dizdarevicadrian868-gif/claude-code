@@ -1,0 +1,436 @@
+/*
+ * Chest-opening sequence. Only transform and opacity animate (plus a static blur on the mist
+ * layers). Phase durations come from CSS variables set by ChestOpening (see chestTimeline.ts).
+ * Every element's base style is its final state, so "done" (and Skip) simply drops the
+ * entrance animations and shows the same picture.
+ */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #08080a;
+  color: var(--color-ivory);
+  --cw: min(72vw, 300px);
+  touch-action: manipulation;
+  overscroll-behavior: contain;
+}
+
+.top {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-end;
+  height: calc(56px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 16px 0;
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.result {
+  position: relative;
+  z-index: 20;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 28rem;
+  height: 310px;
+  margin: 0 auto;
+  padding: 0 20px calc(env(safe-area-inset-bottom) + 16px);
+  text-align: center;
+}
+
+.center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* ------------------------------------------------------------------ chest */
+.chestPos {
+  z-index: 3;
+  width: var(--cw);
+  aspect-ratio: 720 / 671;
+}
+.chestImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.7));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.chestBody {
+  width: 100%;
+  height: 100%;
+}
+.shake {
+  animation: shake var(--shake) linear both;
+}
+.bump {
+  animation: bump var(--open) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.fadeAway {
+  animation: fadeOut calc(var(--mist) * 0.45) ease-out both;
+}
+
+.spark {
+  position: absolute;
+  top: 45%;
+  left: var(--l);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #f6dea6;
+  box-shadow: 0 0 6px 1px rgba(232, 201, 138, 0.9);
+  opacity: 0;
+  animation: spark 0.9s ease-out var(--d) infinite;
+}
+
+/* The chest art is one flat picture: the "opening" is light along the lid line. */
+.seam {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: calc(45% - 10px);
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fffaf0, rgba(255, 228, 170, 0.9) 35%, rgba(232, 201, 138, 0) 100%);
+  transform: scaleX(1.12);
+  animation: seamIn var(--open) ease-out both;
+}
+
+.backlight {
+  z-index: 1;
+  width: calc(var(--cw) * 1.9);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 240, 210, 0.5), rgba(232, 201, 138, 0.22) 45%, rgba(232, 201, 138, 0) 75%);
+}
+.rarityGlow {
+  z-index: 1;
+  width: calc(var(--cw) * 2.1);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 48%, transparent), transparent 75%);
+}
+.glowIn {
+  animation: glowIn var(--open) ease-out both;
+}
+.glowInSlow {
+  animation: glowIn calc(var(--stripes) * 0.5) ease-out both;
+}
+
+/* ---------------------------------------------------------------- stripes */
+.stripes {
+  position: absolute;
+  left: 50%;
+  bottom: calc(50% + var(--cw) * 0.03);
+  z-index: 2;
+  width: 0;
+  height: 0;
+}
+.stripeArm {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform: translateX(var(--x)) rotate(var(--a));
+  transform-origin: bottom center;
+}
+.stripe {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--w) / -2);
+  width: var(--w);
+  height: 64vh;
+  border-radius: 999px;
+  background: linear-gradient(to top, var(--c) 0%, color-mix(in srgb, var(--c) 65%, transparent) 35%, transparent 100%);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--c) 55%, transparent);
+  transform-origin: bottom center;
+  opacity: 0.9;
+  animation: stripeUp calc(var(--stripes) * 0.45) cubic-bezier(0.2, 0.9, 0.25, 1) var(--d) both;
+}
+/* Epic: 2 pulses per second, under the 3 per second photosensitivity limit. */
+.pulse {
+  animation:
+    stripeUp calc(var(--stripes) * 0.45) cubic-bezier(0.2, 0.9, 0.25, 1) var(--d) both,
+    stripePulse 0.5s ease-in-out calc(var(--stripes) * 0.45 + var(--d)) infinite alternate;
+}
+.stripesOut {
+  animation: fadeOut calc(var(--mist) * 0.5) ease-out both;
+}
+
+.label {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + var(--cw) * 0.47 + 14px);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--c);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--c) 60%, transparent);
+  transform: translateX(-50%);
+  animation: labelIn 0.4s ease-out calc(var(--stripes) * 0.25) both;
+}
+
+/* Legendary extras */
+.flash {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 240, 205, 0.5), rgba(232, 201, 138, 0.16) 40%, transparent 70%);
+  opacity: 0;
+  animation: softFlash 0.7s ease-out both; /* one soft flash, never repeated */
+}
+.screenShake {
+  animation: screenShake 0.42s ease-out both;
+}
+.sparkle {
+  position: absolute;
+  left: calc(50% + var(--x));
+  top: calc(50% + var(--y));
+  z-index: 9;
+  width: 7px;
+  height: 7px;
+  background: #f4dca2;
+  box-shadow: 0 0 10px 2px rgba(232, 201, 138, 0.8);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+  animation: twinkle 0.9s ease-in-out var(--d) both;
+}
+
+/* ------------------------------------------------------------------- mist */
+.mistWrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  width: 0;
+  height: 0;
+}
+.mistSwirl {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  animation: swirl calc(var(--mist) + var(--reveal)) linear both;
+}
+.mistBlob {
+  position: absolute;
+  left: calc(var(--size) / -2 + var(--ox));
+  top: calc(var(--size) / -2 + var(--oy));
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--m1), var(--m2) 45%, var(--m3) 100%);
+  filter: blur(26px);
+  opacity: var(--o);
+  transform: scale(var(--s));
+  will-change: transform, opacity;
+  animation: mistIn var(--mist) cubic-bezier(0.25, 0.7, 0.3, 1) var(--d) both;
+}
+.mistOut {
+  animation: dissolve calc(var(--reveal) * 0.65) ease-in both;
+}
+.clear {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 6;
+  width: 60vmax;
+  height: 60vmax;
+  margin: -30vmax 0 0 -30vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #08080a 0%, #08080a 55%, rgba(8, 8, 10, 0) 100%);
+  transform: scale(4);
+  animation: clearOut calc(var(--reveal) * 0.7) cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* ----------------------------------------------------------------- reveal */
+.bottleGlow {
+  z-index: 7;
+  width: min(84vw, 340px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 42%, transparent), transparent 72%);
+}
+.bottlePos {
+  z-index: 8;
+}
+.rise {
+  animation: rise var(--rise) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.float {
+  animation: float 3.4s ease-in-out infinite;
+}
+.crown {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 6px);
+  color: #e8c98a;
+  filter: drop-shadow(0 0 10px rgba(232, 201, 138, 0.7));
+  transform: translateX(-50%);
+}
+.crownIn {
+  animation: crownIn 0.7s ease-out calc(var(--rise) * 0.7) both;
+}
+.dust {
+  position: absolute;
+  top: -4vh;
+  left: var(--x);
+  z-index: 9;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #f3dba3;
+  box-shadow: 0 0 6px rgba(232, 201, 138, 0.8);
+  pointer-events: none;
+  opacity: 0;
+  animation: dust var(--dur) linear var(--d) infinite;
+}
+
+.in {
+  animation: fadeUp 0.5s ease-out var(--delay) both;
+}
+.fadeIn {
+  animation: fadeIn var(--dur, 0.45s) ease-out var(--delay, 0s) both;
+}
+
+/* ------------------------------------------------------------- keyframes */
+@keyframes shake {
+  0% { transform: translate(0, 0) rotate(0); }
+  10% { transform: translate(-1px, 0) rotate(-0.5deg); }
+  20% { transform: translate(1px, -1px) rotate(0.7deg); }
+  30% { transform: translate(-1.5px, 0) rotate(-1.1deg); }
+  40% { transform: translate(2px, -1px) rotate(1.5deg); }
+  50% { transform: translate(-2.5px, 0) rotate(-1.9deg); }
+  60% { transform: translate(3px, -2px) rotate(2.3deg); }
+  70% { transform: translate(-3.5px, 0) rotate(-2.8deg); }
+  80% { transform: translate(4px, -2px) rotate(3.2deg); }
+  90% { transform: translate(-4.5px, -1px) rotate(-3.6deg); }
+  100% { transform: translate(0, 0) rotate(0); }
+}
+@keyframes bump {
+  0% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-9px) scale(1.035); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes spark {
+  0% { transform: translate(0, 0) scale(0.7); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(var(--dx), -70px) scale(0.2); opacity: 0; }
+}
+@keyframes seamIn {
+  from { transform: scaleX(0.15); opacity: 0; }
+  to { transform: scaleX(1.12); opacity: 1; }
+}
+@keyframes glowIn {
+  from { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+@keyframes stripeUp {
+  0% { transform: scaleY(0); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0.9; }
+}
+@keyframes stripePulse {
+  from { opacity: 0.9; }
+  to { opacity: 0.45; }
+}
+@keyframes labelIn {
+  from { transform: translate(-50%, 6px); opacity: 0; }
+  to { transform: translate(-50%, 0); opacity: 1; }
+}
+@keyframes softFlash {
+  0% { opacity: 0; }
+  35% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes screenShake {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3px, 1px); }
+  40% { transform: translate(3px, -2px); }
+  60% { transform: translate(-2px, 1px); }
+  80% { transform: translate(1px, 0); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes twinkle {
+  0% { transform: scale(0) rotate(0); opacity: 0; }
+  50% { transform: scale(1) rotate(45deg); opacity: 1; }
+  100% { transform: scale(0) rotate(90deg); opacity: 0; }
+}
+@keyframes swirl {
+  from { transform: rotate(0); }
+  to { transform: rotate(var(--rot)); }
+}
+@keyframes mistIn {
+  0% { transform: translate(calc(var(--ox) * -1), calc(var(--oy) * -1)) scale(0.06); opacity: 0; }
+  25% { opacity: var(--o); }
+  100% { transform: translate(0, 0) scale(var(--s)); opacity: var(--o); }
+}
+@keyframes dissolve {
+  from { transform: scale(1); opacity: 1; }
+  to { transform: scale(1.4); opacity: 0; }
+}
+@keyframes clearOut {
+  from { transform: scale(0); }
+  to { transform: scale(4); }
+}
+@keyframes rise {
+  from { transform: translateY(48px) scale(0.92); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes crownIn {
+  from { transform: translate(-50%, -14px); opacity: 0; }
+  to { transform: translate(-50%, 0); opacity: 1; }
+}
+@keyframes dust {
+  0% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: 0.8; }
+  100% { transform: translate(var(--dx), 108vh); opacity: 0; }
+}
+@keyframes fadeUp {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Safety net: the component already switches to its calm variant, this covers the rest. */
+@media (prefers-reduced-motion: reduce) {
+  .shake, .bump, .spark, .float, .dust, .sparkle, .flash, .screenShake, .mistSwirl, .pulse {
+    animation: none !important;
+  }
+}
+
+/* The result heading gets focus only so screen readers land on the result; it is not a control. */
+.heading:focus,
+.heading:focus-visible {
+  outline: none;
+}

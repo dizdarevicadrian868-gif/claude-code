@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { stripe } from "@/lib/premium/stripe";
-import { rowForEvent } from "@/lib/premium/webhook";
+import { giftTargetForEvent, rowForEvent } from "@/lib/premium/webhook";
+import { grantPremiumGift } from "@/lib/premium/gift";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -32,5 +33,13 @@ export async function POST(req: Request) {
     ({ error } = await db.from("subscriptions").update(row).eq("stripe_customer_id", row.stripe_customer_id));
   }
   if (error) return NextResponse.json({ error: "Could not save" }, { status: 500 });
+
+  // Premium welcome gift: only for events that confirm a payment. Once per account, ever:
+  // the database ignores repeats, renewals, plan changes and new subscriptions after cancelling.
+  const target = giftTargetForEvent(event);
+  if (target && (await grantPremiumGift(db, target)) === "error") {
+    // Stripe retries the event, which is safe because granting is idempotent.
+    return NextResponse.json({ error: "Could not grant the welcome gift" }, { status: 500 });
+  }
   return NextResponse.json({ received: true });
 }

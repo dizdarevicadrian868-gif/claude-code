@@ -3,6 +3,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { deleteAccount, signOut, updateSettings } from "@/app/(tabs)/profile/actions";
 import type { Profile } from "@/lib/game/types";
+import { PREMIUM_FAIR_PLAY } from "@/config/premium";
 
 const input = "w-full border-b border-white/15 bg-transparent py-2 text-base outline-none focus:border-gold";
 
@@ -38,7 +39,7 @@ export function Settings({ profile }: { profile: Profile }) {
       <Link href="/premium" className="glass flex items-center justify-between rounded-2xl px-5 py-4 text-sm">
         <span>
           Premium
-          <span className="block text-xs text-mist">Frames, themes, 9 showcase slots and stats. Never affects the game.</span>
+          <span className="block text-xs text-mist">Members&apos; frame, themes, 9 showcase slots and stats. {PREMIUM_FAIR_PLAY}</span>
         </span>
         <span className="text-gold" aria-hidden>→</span>
       </Link>

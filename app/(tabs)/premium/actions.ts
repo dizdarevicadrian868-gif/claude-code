@@ -1,4 +1,5 @@
 "use server";
+import { stripePriceMatches } from "@/lib/premium/prices";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getSessionUser, supabaseAdmin } from "@/lib/supabase/server";
@@ -60,6 +61,12 @@ export async function startCheckout(
         );
     }
 
+    const priceId = plan === "yearly" ? process.env.STRIPE_PRICE_YEARLY! : process.env.STRIPE_PRICE_MONTHLY!;
+    if (!stripePriceMatches(await s.prices.retrieve(priceId), plan)) {
+      console.error(`Stripe price for the ${plan} plan does not match config/premium.ts; checkout refused.`);
+      return { error: "Checkout is being updated. Try again soon." };
+    }
+
     const consentAt = new Date().toISOString();
     const meta = { user_id: user.id, consent, consent_at: consentAt };
     const session = await s.checkout.sessions.create({
@@ -68,17 +75,15 @@ export async function startCheckout(
       client_reference_id: user.id,
       line_items: [
         {
-          price:
-            plan === "yearly"
-              ? process.env.STRIPE_PRICE_YEARLY!
-              : process.env.STRIPE_PRICE_MONTHLY!,
+          price: priceId,
           quantity: 1,
         },
       ],
       metadata: meta,
       subscription_data: { metadata: meta },
       allow_promotion_codes: false,
-      success_url: `${siteUrl()}/premium?welcome=1`,
+      // Stripe fills in the session id; the page checks it with Stripe before granting anything.
+      success_url: `${siteUrl()}/premium?welcome=1&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteUrl()}/premium`,
     });
     url = session.url;
@@ -102,6 +107,8 @@ export async function openPortal() {
     const portal = await stripe().billingPortal.sessions.create({
       customer: sub.stripe_customer_id,
       return_url: `${siteUrl()}/premium`,
+      // Made by `npm run stripe:setup`. Without it Stripe uses the account's default portal settings.
+      ...(process.env.STRIPE_PORTAL_CONFIGURATION ? { configuration: process.env.STRIPE_PORTAL_CONFIGURATION } : {}),
     });
     url = portal.url;
   } catch {
@@ -110,27 +117,36 @@ export async function openPortal() {
   redirect(url);
 }
 
-/** Premium cosmetics. The database refuses them without an active subscription. */
+/**
+ * The Premium profile theme. The database refuses it without an active subscription.
+ * Profile frames moved to the Shop (bought with Gold), so this no longer touches the frame.
+ */
 export async function saveCosmetics(
   _: CheckoutState,
   form: FormData,
 ): Promise<CheckoutState & { ok?: boolean }> {
   const { db, user } = await getSessionUser();
   if (!db || !user) return { error: "Sign in first." };
-  const frame = String(form.get("frame") || "") || null;
   const theme = String(form.get("theme") || "") || null;
   const { error } = await db
     .from("profiles")
-    .update({ frame, theme })
+    .update({ theme })
     .eq("id", user.id);
   if (error)
     return {
       error:
         error.code === "42501"
-          ? "Frames and themes are part of Premium."
+          ? "Profile themes are part of Premium."
           : "Could not save.",
     };
   revalidatePath("/profile");
   revalidatePath("/premium");
   return { ok: true };
+}
+
+/** The welcome-gift reveal was watched or skipped: do not show it again. */
+export async function markGiftSeen() {
+  const { db, user } = await getSessionUser();
+  if (!db || !user) return;
+  await db.rpc("premium_gift_seen");
 }

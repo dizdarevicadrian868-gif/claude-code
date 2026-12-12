@@ -7,6 +7,8 @@ import { getPerfumes } from "@/lib/perfumes/catalog";
 import { escapeLike, searchPerfumes } from "@/lib/perfumes/search";
 import { supabaseServer } from "@/lib/supabase/server";
 import { rankFor } from "@/lib/game/ranks";
+import { FramedAvatar } from "@/components/shop/Frame";
+import { framesFor } from "@/lib/shop/server";
 
 export const metadata = { title: "Search" };
 export const dynamic = "force-dynamic";
@@ -15,20 +17,22 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const q = ((await searchParams).q ?? "").slice(0, 60);
   const perfumes = searchPerfumes(await getPerfumes(), q, 20);
 
-  let players: { username: string; rank_points: number }[] = [];
+  let players: { id: string; username: string; rank_points: number }[] = [];
+  let frames: Record<string, string> = {};
   const term = q.trim();
   if (term.length >= 2) {
     const db = await supabaseServer();
     const { data } = db
       ? await db
           .from("profiles")
-          .select("username, rank_points")
+          .select("id, username, rank_points")
           .eq("is_public", true)
           .ilike("username", `%${escapeLike(term)}%`)
           .order("rank_points", { ascending: false })
           .limit(8)
       : { data: null };
     players = data ?? [];
+    if (db) frames = await framesFor(db, players.map((p) => p.id));
   }
 
   return (
@@ -49,9 +53,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                 {players.map((p) => (
                   <li key={p.username}>
                     <Link href={`/u/${encodeURIComponent(p.username)}`} className="glass flex items-center gap-3 rounded-2xl p-3">
-                      <span className="display grid h-10 w-10 place-items-center rounded-full border border-gold/40 text-lg uppercase text-gold">
-                        {p.username.slice(0, 1)}
-                      </span>
+                      <FramedAvatar name={p.username} frame={frames[p.id]} size={40} />
                       <span className="flex-1">
                         <span className="block text-sm">{p.username}</span>
                         <span className="flex items-center gap-1 text-[10px] uppercase tracking-[0.18em] text-gold">

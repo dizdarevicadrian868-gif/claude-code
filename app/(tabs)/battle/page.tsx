@@ -7,6 +7,9 @@ import { getSessionUser } from "@/lib/supabase/server";
 import { getPerfumes } from "@/lib/perfumes/catalog";
 import { BATTLE, CHEST_ODDS } from "@/config/game";
 import { loadDuel, type Stats } from "./actions";
+import { supabaseConfigured } from "@/lib/supabase/config";
+import { getCupState } from "@/lib/cup/server";
+import { CupCard } from "@/components/cup/CupCard";
 
 export const metadata = { title: "Battle" };
 export const dynamic = "force-dynamic";
@@ -17,10 +20,32 @@ const header = (
   </PageHeader>
 );
 
+/** The Crown Cup sits at the top of the Battle tab. Hidden if the database isn't set up. */
+async function CupSection() {
+  if (!supabaseConfigured) return null;
+  try {
+    const { user } = await getSessionUser();
+    const state = await getCupState(user?.id ?? null);
+    return (
+      <div className="pb-6 pt-4">
+        <CupCard state={state} />
+      </div>
+    );
+  } catch {
+    return null;
+  }
+}
+
 export default async function BattlePage() {
   const { db, user } = await getSessionUser();
 
-  if (!db || !user) return <SignedOut />;
+  if (!db || !user)
+    return (
+      <>
+        <CupSection />
+        <SignedOut />
+      </>
+    );
 
   const { data: profile } = await db
     .from("profiles")
@@ -31,6 +56,7 @@ export default async function BattlePage() {
   if (!profile) {
     return (
       <>
+        <CupSection />
         {header}
         <CallToAction href="/profile" label="Choose your nickname">
           Pick a nickname first, then step into the arena.
@@ -46,6 +72,7 @@ export default async function BattlePage() {
 
   return (
     <>
+      <CupSection />
       <header className="flex items-baseline justify-between pb-5 pt-4">
         <h1 className="display text-3xl">
           Two scents. <span className="italic text-gold-grad">One crown.</span>

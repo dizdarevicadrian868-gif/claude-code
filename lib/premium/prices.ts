@@ -1,32 +1,23 @@
 import "server-only";
-import { unstable_cache } from "next/cache";
-import { stripe, stripeConfigured } from "./stripe";
+import type Stripe from "stripe";
+import { PREMIUM_CURRENCY, PREMIUM_PRICE_MONTHLY, PREMIUM_PRICE_YEARLY, formatPremiumPrice, premiumCents } from "@/config/premium";
 
 export type PriceLabels = { monthly: string; yearly: string };
-const FALLBACK: PriceLabels = { monthly: "$3.99", yearly: "$29.99" };
 
-function format(amount: number | null, currency: string) {
-  if (amount == null) return null;
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: currency.toUpperCase() }).format(amount / 100);
+/** Price labels for every screen, from the constants in config/premium.ts. */
+export async function getPriceLabels(): Promise<PriceLabels> {
+  return { monthly: formatPremiumPrice(PREMIUM_PRICE_MONTHLY), yearly: formatPremiumPrice(PREMIUM_PRICE_YEARLY) };
 }
 
-/** Price labels read from the Stripe prices named in the env, cached for an hour. */
-export const getPriceLabels = unstable_cache(
-  async (): Promise<PriceLabels> => {
-    if (!stripeConfigured()) return FALLBACK;
-    try {
-      const [m, y] = await Promise.all([
-        stripe().prices.retrieve(process.env.STRIPE_PRICE_MONTHLY!),
-        stripe().prices.retrieve(process.env.STRIPE_PRICE_YEARLY!),
-      ]);
-      return {
-        monthly: format(m.unit_amount, m.currency) ?? FALLBACK.monthly,
-        yearly: format(y.unit_amount, y.currency) ?? FALLBACK.yearly,
-      };
-    } catch {
-      return FALLBACK;
-    }
-  },
-  ["stripe-price-labels"],
-  { revalidate: 3600 },
-);
+/**
+ * True when a Stripe price charges exactly what the app shows for that plan. Checkout uses this
+ * so nobody is charged a different amount than the one on screen.
+ */
+export function stripePriceMatches(price: Pick<Stripe.Price, "unit_amount" | "currency" | "recurring">, plan: "monthly" | "yearly") {
+  const amount = plan === "yearly" ? PREMIUM_PRICE_YEARLY : PREMIUM_PRICE_MONTHLY;
+  return (
+    price.unit_amount === premiumCents(amount) &&
+    price.currency.toUpperCase() === PREMIUM_CURRENCY &&
+    price.recurring?.interval === (plan === "yearly" ? "year" : "month")
+  );
+}

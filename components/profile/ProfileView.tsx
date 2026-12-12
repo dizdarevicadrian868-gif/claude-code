@@ -7,9 +7,12 @@ import { CollectionGrid } from "@/components/collection/CollectionGrid";
 import { Showcase } from "./Showcase";
 import { ShareProfile } from "./ShareProfile";
 import Link from "next/link";
-import { frameColor, themeGradient } from "@/lib/premium/cosmetics";
+import { themeGradient } from "@/lib/premium/cosmetics";
+import { FramedAvatar } from "@/components/shop/Frame";
+import { GoldCoin } from "@/components/shop/GoldCoin";
 import { ScentChip } from "@/components/ui/ScentIcon";
 import type { DetailedStats } from "@/lib/premium/stats";
+import type { PremiumOffer } from "@/config/premium";
 
 export function ProfileView({
   profile,
@@ -17,7 +20,11 @@ export function ProfileView({
   collection = [],
   poolSize = 0,
   premium = false,
+  offer = null,
+  crownVoter = 0,
   stats = null,
+  frame = null,
+  gold = null,
 }: {
   profile: Profile;
   own?: boolean;
@@ -25,7 +32,15 @@ export function ProfileView({
   poolSize?: number;
   /** Cosmetics only. Never changes anything in the game. */
   premium?: boolean;
+  /** For the owner without Premium: what the Premium popup offers. */
+  offer?: PremiumOffer | null;
+  /** Weeks this player earned the Crown Cup "Crown Voter" badge. */
+  crownVoter?: number;
   stats?: DetailedStats | null;
+  /** The Shop frame this player wears (looks only). */
+  frame?: string | null;
+  /** The owner's Gold balance; null on other players' profiles. */
+  gold?: number | null;
 }) {
   const showcaseIds = (profile.showcase ?? []).map(Number);
   const pinned = showcaseIds
@@ -36,7 +51,6 @@ export function ProfileView({
   const progress = rankProgress(profile.rank_points);
   const rate = Math.round(winRate(profile.wins, profile.battles) * 100);
   const slots = premium ? SHOWCASE_SLOTS.premium : SHOWCASE_SLOTS.free;
-  const ring = premium ? frameColor(profile.frame) : null;
   const theme = premium ? themeGradient(profile.theme) : null;
 
   return (
@@ -47,12 +61,12 @@ export function ProfileView({
           {profile.is_public && <ShareProfile username={profile.username} />}
         </div>
         <div className="mt-4 flex items-center gap-4">
-          <div
-            className="grid h-[72px] w-[72px] shrink-0 place-items-center rounded-full border border-gold/50 bg-gradient-to-b from-ink-3 to-ink text-gold-soft shadow-[0_0_30px_-8px_rgba(201,169,110,0.6)]"
-            style={ring ? { boxShadow: `0 0 0 2px ${ring}, 0 0 30px -6px ${ring}` } : undefined}
-          >
-            <span className="display text-4xl uppercase italic">{profile.username.slice(0, 1)}</span>
-          </div>
+          <FramedAvatar
+            name={profile.username}
+            frame={frame}
+            size={84}
+            className={frame ? "-m-1.5" : "rounded-full shadow-[0_0_30px_-8px_rgba(201,169,110,0.6)]"}
+          />
           <div className="min-w-0">
             <h1 className="display truncate text-[2.4rem] leading-none italic">{profile.username}</h1>
             <p className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-ivory">
@@ -65,10 +79,37 @@ export function ProfileView({
               {premium && (
                 <span className="rounded-full border border-gold/60 px-2.5 py-0.5 text-[10px] tracking-[0.16em] text-gold">Premium</span>
               )}
+              {crownVoter > 0 && (
+                <span
+                  className="flex items-center gap-1 rounded-full border border-[#E8C98A]/50 px-2.5 py-0.5 text-[10px] tracking-[0.16em] text-[#E8C98A]"
+                  title={`Voted on most days of ${crownVoter} Crown Cup week${crownVoter === 1 ? "" : "s"}`}
+                >
+                  <Crown size={10} /> Crown Voter{crownVoter > 1 ? ` ×${crownVoter}` : ""}
+                </span>
+              )}
             </p>
           </div>
         </div>
         {own && !profile.is_public && <p className="mt-3 text-[11px] text-smoke">Private profile, only you can see it</p>}
+        {own && gold !== null && (
+          <div className="mt-4 flex items-center gap-2">
+            <Link
+              href="/shop"
+              className="flex h-9 items-center gap-1.5 rounded-full border border-[#C9A96E]/45 bg-[#C9A96E]/[0.07] px-3 text-sm font-medium text-[#E8C98A]"
+              aria-label={`${gold.toLocaleString("en-US")} Gold. Open the Shop`}
+            >
+              <GoldCoin size={16} />
+              <span className="tabular-nums">{gold.toLocaleString("en-US")}</span>
+            </Link>
+            <Link href="/shop" className="flex h-9 items-center gap-1.5 rounded-full border border-white/10 px-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-ivory hover:border-[#C9A96E]/50">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+                <path d="M5 8h14l-1 12H6z" strokeLinejoin="round" />
+                <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+              </svg>
+              Shop
+            </Link>
+          </div>
+        )}
       </header>
 
       {progress && (
@@ -105,7 +146,7 @@ export function ProfileView({
         ))}
       </dl>
 
-      <Showcase pinned={pinned} slots={slots} maxSlots={SHOWCASE_SLOTS.premium} own={!!own} premium={premium} />
+      <Showcase pinned={pinned} slots={slots} maxSlots={SHOWCASE_SLOTS.premium} own={!!own} premium={premium} offer={offer} />
 
       {stats && (
         <section aria-labelledby="stats" className="glass rounded-2xl p-5">

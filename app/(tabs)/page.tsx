@@ -9,9 +9,17 @@ import { SectionTitle } from "@/components/ui/PageHeader";
 import { Bottle } from "@/components/bottle/Bottle";
 import { ARCHETYPES } from "@/lib/bottles/archetypes";
 import { BATTLE } from "@/config/game";
+import { PREMIUM_FAIR_PLAY } from "@/config/premium";
 import { getSessionUser } from "@/lib/supabase/server";
 import { Crown } from "@/components/ui/Wordmark";
 import { ScentIcon } from "@/components/ui/ScentIcon";
+import { PremiumPopup } from "@/components/premium/PremiumPopup";
+import { GiftCard, GIFT_FINE_PRINT } from "@/components/premium/GiftCard";
+import { getSubscription } from "@/lib/premium/status";
+import { premiumOffer } from "@/lib/premium/gift";
+import { getCupState } from "@/lib/cup/server";
+import { supabaseConfigured } from "@/lib/supabase/config";
+import { CupCard } from "@/components/cup/CupCard";
 
 function dailyPair<T>(items: T[]): [T, T] | null {
   if (items.length < 2) return null;
@@ -39,8 +47,26 @@ async function loadContinue() {
   return { me, quizTop: quiz?.top_slugs?.[0] ?? null, signedIn: true };
 }
 
+/** This week's Crown Cup, if the database is set up. The home page works without it. */
+async function loadCup() {
+  if (!supabaseConfigured) return null;
+  try {
+    const { user } = await getSessionUser();
+    return await getCupState(user?.id ?? null);
+  } catch {
+    return null;
+  }
+}
+
+/** Premium members get a plain link; everyone else gets the Premium popup. */
+async function loadPremium() {
+  const { db, user } = await getSessionUser();
+  const premium = db && user ? (await getSubscription(db, user.id)).premium : false;
+  return { premium, offer: premium ? null : await premiumOffer(db, user?.id ?? null) };
+}
+
 export default async function HomePage() {
-  const [perfumes, cont] = await Promise.all([getPerfumes(), loadContinue()]);
+  const [perfumes, cont, prem, cup] = await Promise.all([getPerfumes(), loadContinue(), loadPremium(), loadCup()]);
   const me = cont?.me ?? null;
   const quizMatch = cont?.quizTop ? perfumes.find((p) => p.slug === cont.quizTop) : undefined;
   const pair = dailyPair(perfumes);
@@ -48,6 +74,22 @@ export default async function HomePage() {
 
   const wins = Math.min(me?.chest_wins ?? 0, BATTLE.winsPerChest);
   const waiting = me?.chests_available ?? 0;
+
+  const premiumCard = (
+    <>
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-gold/40 text-gold">
+        <Crown size={20} />
+      </span>
+      <span className="flex-1">
+        <span className="eyebrow block">Premium</span>
+        <span className="mt-0.5 block text-sm text-ivory">Members&apos; frame, themes, 9 showcase slots and stats</span>
+        <span className="block text-[11px] leading-snug text-mist">{PREMIUM_FAIR_PLAY}</span>
+      </span>
+      <span className="text-gold" aria-hidden>
+        →
+      </span>
+    </>
+  );
 
   return (
     <div className="space-y-12">
@@ -104,6 +146,12 @@ export default async function HomePage() {
           <p className="mt-2.5 text-center text-xs text-mist">{quizMatch ? `Your top match: ${quizMatch.name}` : "Takes about a minute"}</p>
         </section>
       </div>
+
+      {cup && (
+        <section aria-label="Crown Cup" className="!mt-8">
+          <CupCard state={cup} />
+        </section>
+      )}
 
       {pair && (
         <section aria-labelledby="daily" className="!mt-8 space-y-3">
@@ -177,17 +225,20 @@ export default async function HomePage() {
       </section>
 
       <section>
-        <Link href="/premium" className="glass flex items-center gap-4 rounded-2xl p-4">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-gold/40 text-gold">
-            <Crown size={20} />
-          </span>
-          <span className="flex-1">
-            <span className="eyebrow block">Premium</span>
-            <span className="mt-0.5 block text-sm text-ivory">Frames, themes, 9 showcase slots and stats</span>
-            <span className="block text-[11px] text-mist">Cosmetic only. Never affects battles, chests or rank.</span>
-          </span>
-          <span className="text-gold" aria-hidden>→</span>
-        </Link>
+        {prem.offer ? (
+          <PremiumPopup
+            offer={prem.offer}
+            giftCard={<GiftCard compact />}
+            finePrint={GIFT_FINE_PRINT}
+            className="glass flex w-full items-center gap-4 rounded-2xl p-4 text-left"
+          >
+            {premiumCard}
+          </PremiumPopup>
+        ) : (
+          <Link href="/premium" className="glass flex items-center gap-4 rounded-2xl p-4">
+            {premiumCard}
+          </Link>
+        )}
       </section>
     </div>
   );

@@ -1,0 +1,55 @@
+/* Shop motion. Everything that glows or sparkles stops under prefers-reduced-motion. */
+
+.twinkle {
+  animation: twinkle 2.6s ease-in-out infinite;
+  transform-box: view-box;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.6); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+.glow {
+  animation: breathe 3.4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+.backdrop {
+  animation: fade 0.22s ease-out both;
+}
+
+.sheet {
+  animation: rise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+@keyframes rise {
+  from { transform: translateY(32px); opacity: 0; }
+}
+
+/* The global :focus-visible ring is unlayered, so this module keeps tile rings on the tile shape. */
+.tile:focus-visible {
+  outline: 1.5px solid #e8c98a;
+  outline-offset: 2px;
+  border-radius: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twinkle,
+  .glow,
+  .backdrop,
+  .sheet {
+    animation: none;
+  }
+  .twinkle {
+    opacity: 0.8;
+  }
+}

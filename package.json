@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "seed": "tsx --env-file-if-exists=.env.local scripts/seed-perfumes.mts",
+    "stripe:setup": "tsx --env-file-if-exists=.env.local scripts/stripe-setup.mts",
     "test": "vitest run"
   },
   "dependencies": {

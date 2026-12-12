@@ -5,11 +5,13 @@ import { Crown } from "@/components/ui/Wordmark";
 import { getPerfumes } from "@/lib/perfumes/catalog";
 import { getSessionUser } from "@/lib/supabase/server";
 import { rankFor, winRate } from "@/lib/game/ranks";
+import { FramedAvatar } from "@/components/shop/Frame";
+import { framesFor } from "@/lib/shop/server";
 
 export const metadata = { title: "Leaderboards" };
 export const dynamic = "force-dynamic";
 
-type Row = { username: string; rank_points: number; wins: number; battles: number };
+type Row = { id: string; username: string; rank_points: number; wins: number; battles: number };
 
 export default async function TopPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const tab = (await searchParams).tab === "perfumes" ? "perfumes" : "players";
@@ -48,19 +50,20 @@ async function Players() {
 
   const { data } = await db
     .from("profiles")
-    .select("username, rank_points, wins, battles")
+    .select("id, username, rank_points, wins, battles")
     .eq("is_public", true)
     .gt("battles", 0)
     .order("rank_points", { ascending: false })
     .order("wins", { ascending: false })
     .limit(50);
   const rows = (data ?? []) as Row[];
+  const frames = await framesFor(db, rows.map((r) => r.id));
 
   let me: (Row & { place: number; is_public: boolean }) | null = null;
   if (user) {
     const { data: mine } = await db
       .from("profiles")
-      .select("username, rank_points, wins, battles, is_public")
+      .select("id, username, rank_points, wins, battles, is_public")
       .eq("id", user.id)
       .maybeSingle<Row & { is_public: boolean }>();
     if (mine) {
@@ -92,6 +95,7 @@ async function Players() {
                 className={`glass flex items-center gap-3 rounded-2xl px-4 py-3 ${me?.username === r.username ? "border-gold/50" : ""}`}
               >
                 <Place n={i + 1} />
+                <FramedAvatar name={r.username} frame={frames[r.id]} size={36} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm">{r.username}</span>
                   <span className="flex items-center gap-1 text-[10px] uppercase tracking-[0.18em] text-gold">

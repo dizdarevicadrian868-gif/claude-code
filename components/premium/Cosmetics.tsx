@@ -1,28 +1,18 @@
 "use client";
 import { useActionState } from "react";
 import { saveCosmetics } from "@/app/(tabs)/premium/actions";
-import { FRAMES, THEMES } from "@/lib/premium/cosmetics";
+import Link from "next/link";
+import { THEMES } from "@/lib/premium/cosmetics";
 
-export function Cosmetics({ frame, theme }: { frame: string | null; theme: string | null }) {
+export function Cosmetics({ theme }: { theme: string | null }) {
   const [state, action, pending] = useActionState(saveCosmetics, {});
   return (
     <form action={action} className="glass space-y-5 rounded-2xl p-5">
-      <fieldset>
-        <legend className="eyebrow mb-3">Profile frame</legend>
-        <div className="flex flex-wrap gap-3">
-          {[["", "None", "transparent"] as const, ...FRAMES.map((f) => [f.id, f.label, f.color] as const)].map(([id, label, color]) => (
-            <label key={id || "none"} className="flex cursor-pointer flex-col items-center gap-1.5 text-[11px] text-mist">
-              <input type="radio" name="frame" value={id} defaultChecked={(frame ?? "") === id} className="peer sr-only" />
-              <span
-                className="grid h-11 w-11 place-items-center rounded-full border border-white/10 peer-checked:outline peer-checked:outline-2 peer-checked:outline-offset-2 peer-checked:outline-gold"
-                style={{ boxShadow: id ? `0 0 0 3px ${color} inset` : undefined }}
-                aria-hidden
-              />
-              {label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <p className="text-xs text-mist">
+        Profile frames live in the{" "}
+        <Link href="/shop" className="text-gold underline-offset-4 hover:underline">Shop</Link>, bought with Gold you earn. As a member you can claim the
+        members&apos; frame of the month there.
+      </p>
       <fieldset>
         <legend className="eyebrow mb-3">Profile theme</legend>
         <div className="grid grid-cols-2 gap-2">
@@ -42,7 +32,7 @@ export function Cosmetics({ frame, theme }: { frame: string | null; theme: strin
       {state.error && <p role="alert" className="text-sm text-[#e08a7a]">{state.error}</p>}
       {state.ok && <p role="status" className="text-sm text-gold">Saved.</p>}
       <button disabled={pending} className="w-full rounded-full border border-gold/50 py-2.5 text-sm text-gold disabled:opacity-40">
-        {pending ? "Saving…" : "Save look"}
+        {pending ? "Saving…" : "Save theme"}
       </button>
     </form>
   );

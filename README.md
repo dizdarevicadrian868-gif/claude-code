@@ -70,10 +70,10 @@ Appen virker uten Stripe-nøkler. Premium-siden sier da bare at Premium ikke er 
 
 1. Slå på **Test mode** øverst til høyre i Stripe.
 2. **Product catalog → Add product:** «Scent Crown Premium» med to priser:
-   - $3.99 per måned (Recurring, Monthly)
-   - $29.99 per år (Recurring, Yearly)
+   - $4.99 per måned (Recurring, Monthly)
+   - $39.99 per år (Recurring, Yearly)
 
-   Kopier de to `price_…`-ID-ene til `STRIPE_PRICE_MONTHLY` og `STRIPE_PRICE_YEARLY`. Appen leser prisene som vises fra Stripe.
+   Kopier de to `price_…`-ID-ene til `STRIPE_PRICE_MONTHLY` og `STRIPE_PRICE_YEARLY`. Prisene som vises i appen kommer fra `PREMIUM_PRICE_MONTHLY` og `PREMIUM_PRICE_YEARLY` i `config/premium.ts`. Kassen stopper hvis Stripe-prisene ikke er like disse.
 3. **Settings → Billing → Customer portal:** slå på portalen, og la kundene kunne avslutte og bytte plan.
 4. **Developers → Webhooks → Add endpoint:**
    - URL: `https://DIN-ADRESSE/api/stripe/webhook`

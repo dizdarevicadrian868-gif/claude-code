@@ -12,7 +12,7 @@ import { ShareCard } from "./ShareCard";
 const STORE_KEY = "sc.quiz";
 type Stored = { answers: number[]; done?: string };
 
-export function QuizFlow({ signedIn }: { signedIn: boolean; username?: string }) {
+export function QuizFlow({ signedIn, cardDesign = null }: { signedIn: boolean; username?: string; cardDesign?: string | null }) {
   const [answers, setAnswers] = useState<number[]>([]);
   const [step, setStep] = useState(-1); // -1 intro, 0..n-1 questions, n result
   const [result, setResult] = useState<Scores | null>(null);
@@ -146,7 +146,7 @@ export function QuizFlow({ signedIn }: { signedIn: boolean; username?: string })
     <>
       <DnaResult result={result} matches={matches} onRetake={restart} />
       <div className="text-center">
-      <ShareCard encoded={encodeScores(result)} best={matches?.[0] ?? null} />
+      <ShareCard encoded={encodeScores(result)} best={matches?.[0] ?? null} design={cardDesign} />
 
       <p className="mt-6 text-xs text-mist">
         {signedIn

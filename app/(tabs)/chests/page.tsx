@@ -4,12 +4,44 @@ import { ChestArt } from "@/components/chest/ChestArt";
 import { RarityIcon, RARITY_META } from "@/components/ui/rarity";
 import { getSessionUser } from "@/lib/supabase/server";
 import { getPerfumes } from "@/lib/perfumes/catalog";
-import { BATTLE, CHEST_ODDS, DUPLICATE_XP, RARITIES } from "@/config/game";
+import { BATTLE, CHEST_ODDS, DUPLICATE_XP, RARITIES, type Rarity } from "@/config/game";
+import type { Reveal } from "./actions";
 
 export const metadata = { title: "Chests" };
 export const dynamic = "force-dynamic";
 
-export default async function ChestsPage() {
+/**
+ * Development only: /chests?preview=legendary (or common, rare, epic), plus &dup=1 for a duplicate,
+ * plays the opening animation with a sample perfume of that rarity. Nothing is written to the database.
+ */
+async function devPreview(params: { preview?: string; dup?: string }): Promise<Reveal | null> {
+  if (process.env.NODE_ENV !== "development") return null;
+  const rarity = params.preview as Rarity | undefined;
+  if (!rarity || !(RARITIES as readonly string[]).includes(rarity)) return null;
+  const pool = (await getPerfumes()).filter((p) => p.chest_eligible && p.rarity === rarity && p.family_tags.length > 0);
+  const p = pool[0];
+  if (!p) return null;
+  const duplicate = params.dup === "1";
+  return {
+    perfume: {
+      slug: p.slug,
+      name: p.name,
+      house: p.house,
+      family_tags: p.family_tags,
+      image_url: p.image_url,
+      image_credit: p.image_credit,
+      image_license: p.image_license,
+    },
+    rarity,
+    duplicate,
+    xpGained: duplicate ? DUPLICATE_XP[rarity] : 0,
+    chestsAvailable: 9,
+    collectionSize: 12,
+  };
+}
+
+export default async function ChestsPage({ searchParams }: { searchParams: Promise<{ preview?: string; dup?: string }> }) {
+  const preview = await devPreview(await searchParams);
   const { db, user } = await getSessionUser();
   const profile =
     db && user
@@ -25,7 +57,9 @@ export default async function ChestsPage() {
         <span className="eyebrow">Earned, never bought</span>
       </header>
 
-      {profile ? (
+      {preview ? (
+        <ChestOpening initialCount={9} preview={preview} />
+      ) : profile ? (
         <ChestOpening initialCount={profile.chests_available} />
       ) : (
         <div className="glass flex flex-col items-center rounded-3xl p-6 text-center">

@@ -1,0 +1,3 @@
+{
+  "_readme": "Optional manual Crown Cup lineups. Key: the Monday the cup starts (YYYY-MM-DD, Oslo time). Value: exactly 16 perfume slugs in seed order (seed 1 first). Used only when that week's cup is created; the lineup rules do not apply to a manual list. Example: \"2027-01-04\": [\"slug-1\", \"slug-2\", ...]"
+}

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import { Providers } from "@/components/Providers";
+import { Splash, SPLASH_SCRIPT } from "@/components/ui/Splash";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -29,8 +30,16 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${inter.variable}`}>
+    // suppressHydrationWarning: the splash script may set data-splash on <html> before React hydrates.
+    <html lang="en" className={`${cormorant.variable} ${inter.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT }} />
+        <noscript>
+          <style>{"#sc-splash{display:none}"}</style>
+        </noscript>
+      </head>
       <body className="antialiased">
+        <Splash />
         <Providers>{children}</Providers>
       </body>
     </html>

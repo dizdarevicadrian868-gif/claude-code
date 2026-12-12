@@ -78,3 +78,35 @@ export function rowForEvent(event: Stripe.Event, prices: Prices): SubRow | null 
   if (event.type === "checkout.session.completed") return rowFromCheckout(event.data.object as Stripe.Checkout.Session);
   return rowFromSubscription(event.data.object as Stripe.Subscription, prices);
 }
+
+/** Who to give the Premium welcome gift to, once Stripe has confirmed a payment. */
+export type GiftTarget = { userId: string | null; customerId: string | null; ref: string };
+
+/** A completed subscription checkout whose first payment Stripe reports as paid. */
+export function checkoutIsPaid(s: Pick<Stripe.Checkout.Session, "mode" | "status" | "payment_status">) {
+  return s.mode === "subscription" && s.status === "complete" && s.payment_status === "paid";
+}
+
+/**
+ * The welcome-gift target for an event, or null when the event does not confirm a payment.
+ * Confirmed means a paid checkout, or a subscription Stripe reports as "active" (paid; this app
+ * has no trials or promotion codes). Incomplete, trialing, past_due, unpaid and cancelled never
+ * qualify. Granting is idempotent in the database, so renewals and repeats of these events are safe.
+ */
+export function giftTargetForEvent(event: Stripe.Event): GiftTarget | null {
+  if (event.type === "checkout.session.completed") {
+    const s = event.data.object as Stripe.Checkout.Session;
+    if (!checkoutIsPaid(s)) return null;
+    const userId = s.client_reference_id || s.metadata?.user_id || null;
+    const customerId = idOf(s.customer);
+    return userId || customerId ? { userId, customerId, ref: s.id } : null;
+  }
+  if (event.type === "customer.subscription.created" || event.type === "customer.subscription.updated" || event.type === "customer.subscription.resumed") {
+    const sub = event.data.object as Stripe.Subscription;
+    if (sub.status !== "active") return null;
+    const userId = sub.metadata?.user_id || null;
+    const customerId = idOf(sub.customer);
+    return userId || customerId ? { userId, customerId, ref: sub.id } : null;
+  }
+  return null;
+}

@@ -10,6 +10,9 @@ import type { Profile } from "@/lib/game/types";
 import { chestPoolSize, getCollection } from "@/lib/game/collection";
 import { getSubscription } from "@/lib/premium/status";
 import { getDetailedStats } from "@/lib/premium/stats";
+import { premiumOffer } from "@/lib/premium/gift";
+import { crownVoterWeeks } from "@/lib/cup/server";
+import { getShopSnapshot } from "@/lib/shop/server";
 
 export const metadata = { title: "Profile" };
 export const dynamic = "force-dynamic";
@@ -43,7 +46,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
     );
   }
 
-  const { premium } = await getSubscription(db, user.id);
+  const [{ premium }, shop] = await Promise.all([getSubscription(db, user.id), getShopSnapshot(db, user.id)]);
   return (
     <div className="space-y-12">
       {(profile.chests_available ?? 0) > 0 && (
@@ -60,7 +63,11 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
         collection={await getCollection(db, user.id)}
         poolSize={await chestPoolSize()}
         premium={premium}
+        offer={premium ? null : await premiumOffer(db, user.id)}
+        crownVoter={await crownVoterWeeks(db, user.id)}
         stats={premium ? await getDetailedStats(db, user.id) : null}
+        frame={shop.equipped.frame}
+        gold={shop.gold}
       />
       <Settings profile={profile} />
     </div>

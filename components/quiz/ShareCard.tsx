@@ -1,12 +1,26 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
+import { shopItem } from "@/config/shop";
 
 type Format = "square" | "story";
 
-export function ShareCard({ encoded, best }: { encoded: string; best?: { slug: string; score: number } | null }) {
+export function ShareCard({
+  encoded,
+  best,
+  design = null,
+}: {
+  encoded: string;
+  best?: { slug: string; score: number } | null;
+  /** The card design the player wears (from the Shop). Null or "noir" is the free default. */
+  design?: string | null;
+}) {
   const [format, setFormat] = useState<Format>("square");
   const [busy, setBusy] = useState(false);
-  const qs = new URLSearchParams({ d: encoded, f: format, ...(best ? { m: best.slug, p: String(Math.round(best.score * 100)) } : {}) });
+  const qs = new URLSearchParams({ d: encoded, f: format, ...(best ? { m: best.slug, p: String(Math.round(best.score * 100)) } : {}),
+    ...(design && design !== "noir" ? { t: design } : {}),
+  });
+  const designName = shopItem(design)?.name ?? "Noir";
   const url = `/api/scent-card?${qs}`;
 
   async function share() {
@@ -32,7 +46,12 @@ export function ShareCard({ encoded, best }: { encoded: string; best?: { slug: s
 
   return (
     <div className="mt-12 text-left">
-      <h2 className="display text-2xl">Share your card</h2>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="display text-2xl">Share your card</h2>
+        <Link href="/shop#cards" className="text-[11px] text-mist underline-offset-4 hover:text-gold hover:underline">
+          Design: <span className="text-gold">{designName}</span>
+        </Link>
+      </div>
       <div className="mt-4 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Card format">
         {(
           [
@@ -53,7 +72,7 @@ export function ShareCard({ encoded, best }: { encoded: string; best?: { slug: s
       </div>
       <div className={`mx-auto mt-4 overflow-hidden rounded-2xl ${format === "square" ? "aspect-square w-full" : "aspect-[9/16] w-3/4"}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={url} alt="Preview of your scent DNA card" className="h-full w-full object-cover" />
+        <img src={url} alt={`Preview of your scent DNA card, ${designName} design`} className="h-full w-full object-cover" />
       </div>
       <button onClick={share} disabled={busy} className="mt-4 w-full rounded-full bg-gold py-3.5 text-sm font-medium text-ink disabled:opacity-50">
         {busy ? "Preparing…" : "Share or save image"}

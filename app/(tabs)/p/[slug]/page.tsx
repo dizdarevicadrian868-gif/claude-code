@@ -5,6 +5,7 @@ import { RarityBadge } from "@/components/ui/rarity";
 import { ScentChip } from "@/components/ui/ScentIcon";
 import { formatPrice } from "@/components/cards/MiniPerfume";
 import { getPerfumes } from "@/lib/perfumes/catalog";
+import { GiftNote } from "@/components/premium/GiftNote";
 
 export const revalidate = 3600;
 
@@ -37,6 +38,7 @@ export default async function PerfumePage({ params }: { params: Promise<{ slug: 
         <RarityBadge rarity={p.rarity} className="mt-5" />
         <h1 className="display mt-3 text-[2.6rem] leading-none">{p.name}</h1>
         <p className="mt-2 text-sm text-mist">{p.house}</p>
+        <GiftNote perfumeId={p.id} />
         {p.family_tags.length > 0 && (
           <p className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1.5">
             {p.family_tags.map((t) => (

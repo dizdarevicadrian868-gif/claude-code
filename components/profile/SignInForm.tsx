@@ -10,6 +10,7 @@ export function SignInForm({ enabled }: { enabled: boolean }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error" | "busy">("idle");
+  const [detail, setDetail] = useState("");
 
   // Keep the "check your inbox" screen after a reload in this tab.
   useEffect(() => {
@@ -52,6 +53,7 @@ export function SignInForm({ enabled }: { enabled: boolean }) {
       options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
     });
     if (error) {
+      setDetail(error.message);
       setState(error.status === 429 ? "busy" : "error");
       return;
     }
@@ -107,7 +109,12 @@ export function SignInForm({ enabled }: { enabled: boolean }) {
       >
         {state === "sending" ? "Sending…" : "Send sign-in link"}
       </button>
-      {state === "error" && <p className="text-sm text-[#e08a7a]" role="alert">Could not send the link. Try again.</p>}
+      {state === "error" && (
+        <p className="text-sm text-[#e08a7a]" role="alert">
+          Could not send the link. Try again.
+          {detail && <span className="mt-1 block text-xs text-smoke">{detail}</span>}
+        </p>
+      )}
       {state === "busy" && (
         <p className="text-sm text-[#e08a7a]" role="alert">Too many links sent. Wait a few minutes and try again.</p>
       )}

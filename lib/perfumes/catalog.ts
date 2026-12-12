@@ -4,11 +4,11 @@ import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import type { PerfumeRow } from "./normalize";
 import localData from "@/data/perfumes.json";
+import { SUPABASE_ANON_KEY, SUPABASE_URL, supabaseConfigured } from "@/lib/supabase/config";
 
 export type Perfume = PerfumeRow & { id: number | string };
 
-export const hasSupabase = () =>
-  Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+export const hasSupabase = () => supabaseConfigured;
 
 /**
  * Reads the catalogue. Without Supabase keys (local demo) it falls back to data/perfumes.json,
@@ -16,7 +16,7 @@ export const hasSupabase = () =>
  */
 /** Catalogue from Supabase, cached on the server for an hour (tag: "perfumes"). */
 const loadFromDb = unstable_cache(async (): Promise<Perfume[]> => {
-  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+  const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   // PostgREST returns at most 1000 rows per request, so read in pages.
   const PAGE = 1000;
   const all: Perfume[] = [];
